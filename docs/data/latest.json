@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "unpublished",
+  "as_of": null,
+  "spot_usd": null,
+  "model_version": null,
+  "signals": {},
+  "correlations": {},
+  "forecasts": {},
+  "validation": {},
+  "cycle": null
+}
