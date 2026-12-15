@@ -176,3 +176,41 @@ const marketURL=location.hostname==="madfolio.github.io"?"https://raw.githubuser
 byId("market-range").addEventListener("change",drawMarket);
 const embeddedMarket=byId("initial-market");if(embeddedMarket){try{renderMarket(JSON.parse(embeddedMarket.textContent));}catch(err){console.warn("Embedded market snapshot unavailable",err);}}
 loadReport("market").then(renderMarket).catch(()=>{if(!marketReport)byId("market-date").textContent="Daily market snapshot unavailable; reload or inspect the published data.";});
+
+let liquidityReport=null;
+function drawLiquidity(){
+ if(!liquidityReport)return;
+ const growth=byId("liq-view").value==="growth",root=byId("liq-chart");
+ const keys=growth?["usd_yoy","constant_fx_yoy"]:["usd_trillion"],colors=["#f5ae55","#7fbcdf"];
+ const points=liquidityReport.history.filter(p=>keys.every(k=>finite(p[k]))&&Number.isFinite(Date.parse(p.month)));
+ if(points.length<2){root.textContent="Insufficient aligned observations.";return;}
+ const ns="http://www.w3.org/2000/svg",e=(tag,attrs,label)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label!==undefined)el.textContent=label;return el;};
+ const vals=points.flatMap(p=>keys.map(k=>p[k]));if(growth)vals.push(0);
+ const lo=Math.min(...vals),hi=Math.max(...vals),pad=Math.max((hi-lo)*.08,.1);
+ const t0=Date.parse(points[0].month),t1=Date.parse(points[points.length-1].month);
+ const x=p=>75+(Date.parse(p.month)-t0)/(t1-t0)*650,y=v=>245-(v-lo+pad)/(hi-lo+2*pad)*210;
+ const svg=e("svg",{viewBox:"0 0 760 295",role:"img","aria-label":growth?"USD and constant exchange rate annual M2 growth":"Combined M2 in USD trillion"});
+ for(let i=0;i<=4;i++){const v=lo-pad+(hi-lo+2*pad)*i/4;svg.append(e("line",{x1:75,x2:725,y1:y(v),y2:y(v),stroke:"#344454"}),e("text",{x:69,y:y(v)+4,"text-anchor":"end","font-size":11,fill:"#a3b2c2"},v.toFixed(1)+(growth?"%":"")));}
+ if(growth)svg.append(e("line",{x1:75,x2:725,y1:y(0),y2:y(0),stroke:"#8193a3","stroke-dasharray":"4 4"}));
+ keys.forEach((k,i)=>{
+   let segment=[];const flush=()=>{if(segment.length>1)svg.append(e("polyline",{points:segment.map(p=>x(p)+","+y(p[k])).join(" "),fill:"none",stroke:colors[i],"stroke-width":2.4}));segment=[];};
+   for(const p of points){if(segment.length&&Date.parse(p.month)-Date.parse(segment[segment.length-1].month)>32*86400000)flush();segment.push(p);}flush();
+ });
+ for(let i=0;i<=4;i++){const p=points[Math.round((points.length-1)*i/4)];svg.append(e("text",{x:x(p),y:267,"font-size":11,fill:"#a3b2c2","text-anchor":i===0?"start":i===4?"end":"middle"},p.month.slice(0,7)));}
+ root.replaceChildren(svg);const note=document.createElement("span");note.className="note";note.textContent=growth?"Amber: USD growth · Blue: constant-FX growth":"Monthly M2 equivalent in USD trillion";root.append(note);
+}
+function renderLiquidity(r){
+ if(r?.schema_version!==1||r.status!=="descriptive"||!r.latest||!Array.isArray(r.history)||!Array.isArray(r.latest.regions))throw Error("Invalid liquidity report");
+ liquidityReport=r;const l=r.latest;const signed=v=>finite(v)?(v>0?"+":"")+v.toFixed(2)+"%":"—";
+ byId("liq-total").textContent=finite(l.usd_trillion)?"$"+l.usd_trillion.toFixed(2)+"tn":"—";
+ byId("liq-usd").textContent=signed(l.usd_yoy);byId("liq-fixed").textContent=signed(l.constant_fx_yoy);
+ byId("liquidity-time").textContent="Common month "+r.month.slice(0,7)+(Date.now()-Date.parse(r.month)>100*86400000?" · stale":"");
+ const body=byId("liq-body");body.replaceChildren();
+ for(const region of l.regions){const tr=document.createElement("tr");cell(tr,"th",region.label);cell(tr,"td",num(region.usd_trillion));cell(tr,"td",signed(region.local_yoy));cell(tr,"td",num(region.constant_fx_contribution_pp));body.append(tr);}
+ byId("liq-coverage").textContent="Latest source months: "+Object.entries(r.coverage??{}).map(([k,v])=>k+" "+(v.latest_month??"unavailable")).join(" · ")+" · retrieved "+r.retrieved_at;
+ drawLiquidity();
+}
+if(byId("liq-view")){
+ byId("liq-view").addEventListener("change",drawLiquidity);
+ loadReport("liquidity").then(renderLiquidity).catch(()=>{byId("liquidity-time").textContent="Liquidity calculation unavailable";});
+}
