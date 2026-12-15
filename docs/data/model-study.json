@@ -1,13 +1,18 @@
 {
   "schema_version": 1,
   "status": "experimental",
-  "retrieved_at": "2026-12-15T09:35:21.850388+00:00",
-  "data_sha256": "e1eccd3b647cdfdea839a74c08c84fe3ce205cc7cc27d497083bf9e657eaa682",
-  "version": "ridge-discovery-v1",
+  "retrieved_at": "2026-12-15T09:49:04.662873+00:00",
+  "data_sha256": "d398d36d87c6aa4076acfd06edda79ac2f115a6735df1312921db50fc42b3270",
+  "version": "ridge-discovery-v2",
   "discovery_cutoff": "2023-12-31",
   "evaluation_start": "2020-01-01",
   "holdout_start": "2024-01-01",
   "alpha": 0.1,
+  "conservative_spec": {
+    "alpha": 1.0,
+    "standardised_clip": 2.5,
+    "zero_anchor_weight": 0.75
+  },
   "groups": {
     "macro": [
       "us_m2",
@@ -50,6 +55,27 @@
       "momentum",
       "global_usd",
       "global_fixed"
+    ],
+    "structural_shrunk": [
+      "mvrv",
+      "issuance",
+      "halving",
+      "hash_rate"
+    ],
+    "combined_shrunk": [
+      "us_m2",
+      "fed_liquidity",
+      "usd",
+      "real_yields",
+      "nasdaq",
+      "vix",
+      "mvrv",
+      "issuance",
+      "halving",
+      "hash_rate",
+      "momentum",
+      "global_usd",
+      "global_fixed"
     ]
   },
   "labels": {
@@ -59,7 +85,9 @@
     "macro": "Macro ridge",
     "structural": "Supply and valuation ridge",
     "combined": "Combined ridge",
-    "combined_global": "Combined + international M2 ridge"
+    "combined_global": "Combined + international M2 ridge",
+    "structural_shrunk": "Conservative structural ridge",
+    "combined_shrunk": "Conservative combined ridge"
   },
   "horizons": {
     "7": {
@@ -115,6 +143,20 @@
             "r2_vs_zero": -0.1806,
             "r2_vs_best_baseline": -0.1817,
             "direction_accuracy": 0.5317
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 9.174,
+            "mae_log_pct": 6.527,
+            "r2_vs_zero": 0.004,
+            "r2_vs_best_baseline": 0.003,
+            "direction_accuracy": 0.5268
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 9.192,
+            "mae_log_pct": 6.539,
+            "r2_vs_zero": 0.0,
+            "r2_vs_best_baseline": -0.0009,
+            "direction_accuracy": 0.5268
           }
         }
       },
@@ -170,6 +212,20 @@
             "r2_vs_zero": -0.1806,
             "r2_vs_best_baseline": -0.1817,
             "direction_accuracy": 0.5317
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 9.174,
+            "mae_log_pct": 6.527,
+            "r2_vs_zero": 0.004,
+            "r2_vs_best_baseline": 0.003,
+            "direction_accuracy": 0.5268
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 9.192,
+            "mae_log_pct": 6.539,
+            "r2_vs_zero": 0.0,
+            "r2_vs_best_baseline": -0.0009,
+            "direction_accuracy": 0.5268
           }
         }
       },
@@ -230,6 +286,20 @@
             "r2_vs_zero": -0.7191,
             "r2_vs_best_baseline": -0.7191,
             "direction_accuracy": 0.4406
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 20.353,
+            "mae_log_pct": 16.256,
+            "r2_vs_zero": 0.017,
+            "r2_vs_best_baseline": 0.017,
+            "direction_accuracy": 0.5644
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 20.502,
+            "mae_log_pct": 16.41,
+            "r2_vs_zero": 0.0025,
+            "r2_vs_best_baseline": 0.0025,
+            "direction_accuracy": 0.505
           }
         }
       },
@@ -285,6 +355,20 @@
             "r2_vs_zero": -0.4253,
             "r2_vs_best_baseline": -0.4734,
             "direction_accuracy": 0.4146
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 22.443,
+            "mae_log_pct": 18.428,
+            "r2_vs_zero": 0.0205,
+            "r2_vs_best_baseline": -0.0125,
+            "direction_accuracy": 0.5854
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 22.572,
+            "mae_log_pct": 18.521,
+            "r2_vs_zero": 0.0092,
+            "r2_vs_best_baseline": -0.0242,
+            "direction_accuracy": 0.4878
           }
         }
       },
@@ -345,6 +429,20 @@
             "r2_vs_zero": -0.7851,
             "r2_vs_best_baseline": -0.7851,
             "direction_accuracy": 0.4819
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 40.929,
+            "mae_log_pct": 31.744,
+            "r2_vs_zero": 0.0391,
+            "r2_vs_best_baseline": 0.0391,
+            "direction_accuracy": 0.5544
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 41.24,
+            "mae_log_pct": 31.65,
+            "r2_vs_zero": 0.0244,
+            "r2_vs_best_baseline": 0.0244,
+            "direction_accuracy": 0.5285
           }
         }
       },
@@ -399,6 +497,20 @@
             "mae_log_pct": 38.281,
             "r2_vs_zero": -0.4335,
             "r2_vs_best_baseline": -0.4335,
+            "direction_accuracy": 0.6
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 44.783,
+            "mae_log_pct": 31.964,
+            "r2_vs_zero": 0.0271,
+            "r2_vs_best_baseline": 0.0271,
+            "direction_accuracy": 0.5333
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 45.486,
+            "mae_log_pct": 31.845,
+            "r2_vs_zero": -0.0036,
+            "r2_vs_best_baseline": -0.0036,
             "direction_accuracy": 0.6
           }
         }
@@ -460,6 +572,20 @@
             "r2_vs_zero": -1.2782,
             "r2_vs_best_baseline": -1.2782,
             "direction_accuracy": 0.5967
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 60.642,
+            "mae_log_pct": 47.244,
+            "r2_vs_zero": 0.0849,
+            "r2_vs_best_baseline": 0.0849,
+            "direction_accuracy": 0.6243
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 59.258,
+            "mae_log_pct": 45.698,
+            "r2_vs_zero": 0.1262,
+            "r2_vs_best_baseline": 0.1262,
+            "direction_accuracy": 0.6077
           }
         }
       },
@@ -515,6 +641,20 @@
             "r2_vs_zero": -1.9059,
             "r2_vs_best_baseline": -1.9059,
             "direction_accuracy": 0.625
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 57.039,
+            "mae_log_pct": 43.941,
+            "r2_vs_zero": 0.0672,
+            "r2_vs_best_baseline": 0.0672,
+            "direction_accuracy": 0.75
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 55.071,
+            "mae_log_pct": 42.324,
+            "r2_vs_zero": 0.1305,
+            "r2_vs_best_baseline": 0.1305,
+            "direction_accuracy": 0.75
           }
         }
       },
@@ -574,6 +714,20 @@
             "mae_log_pct": 315.148,
             "r2_vs_zero": -14.65,
             "r2_vs_best_baseline": -14.65,
+            "direction_accuracy": 0.5455
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 98.163,
+            "mae_log_pct": 83.547,
+            "r2_vs_zero": 0.0522,
+            "r2_vs_best_baseline": 0.0522,
+            "direction_accuracy": 0.5455
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 93.409,
+            "mae_log_pct": 80.989,
+            "r2_vs_zero": 0.1418,
+            "r2_vs_best_baseline": 0.1418,
             "direction_accuracy": 0.5455
           }
         }
@@ -637,6 +791,20 @@
             "mae_log_pct": 319.418,
             "r2_vs_zero": -34.5993,
             "r2_vs_best_baseline": -34.5993,
+            "direction_accuracy": 0
+          },
+          "structural_shrunk": {
+            "rmse_log_pct": 87.221,
+            "mae_log_pct": 84.938,
+            "r2_vs_zero": -1.5468,
+            "r2_vs_best_baseline": -1.5468,
+            "direction_accuracy": 0
+          },
+          "combined_shrunk": {
+            "rmse_log_pct": 80.531,
+            "mae_log_pct": 77.86,
+            "r2_vs_zero": -1.1711,
+            "r2_vs_best_baseline": -1.1711,
             "direction_accuracy": 0
           }
         }
