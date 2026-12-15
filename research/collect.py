@@ -4,6 +4,7 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -30,7 +31,18 @@ def fetch(url, params=None):
                 return response.read()
         except HTTPError as exc:
             if exc.code not in (429,500,502,503,504) or attempt == 2:
-                raise RuntimeError(f"HTTP {exc.code}") from None
+                # Do not publish arbitrary provider error bodies: they may contain credentials.
+                reason = f"HTTP {exc.code}"
+                if exc.code == 400 and url.startswith(FRED_URL):
+                    try:
+                        msg = json.loads(exc.read()).get("error_message", "").lower()
+                        if "api_key" in msg or "api key" in msg:
+                            reason = "HTTP 400: FRED rejected API key"
+                        else:
+                            reason = "HTTP 400: FRED rejected request parameters"
+                    except (ValueError, AttributeError, TypeError):
+                        pass
+                raise RuntimeError(reason) from None
         except (URLError, TimeoutError):
             if attempt == 2:
                 raise RuntimeError("Network request failed") from None
@@ -103,7 +115,7 @@ def vintage_summary(rows,today):
 def run():
     now=datetime.now(timezone.utc)
     today=now.date()
-    key=os.getenv("FRED_API_KEY")
+    key=os.getenv("FRED_API_KEY", "").strip()
     results=[]
     try:
         reader=csv.DictReader(io.StringIO(fetch(BTC_URL).decode("utf-8-sig")))
@@ -122,6 +134,9 @@ def run():
     for series,freq in FRED.items():
         if not key:
             results.append(unavailable("FRED",series,freq,"FRED_API_KEY missing"))
+            continue
+        if not re.fullmatch(r"[a-z0-9]{32}",key):
+            results.append(unavailable("FRED",series,freq,"FRED_API_KEY must be 32 lowercase alphanumeric characters"))
             continue
         try:
             rows=fred_observations(series,key,today)
