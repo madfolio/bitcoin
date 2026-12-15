@@ -214,3 +214,30 @@ if(byId("liq-view")){
  byId("liq-view").addEventListener("change",drawLiquidity);
  loadReport("liquidity").then(renderLiquidity).catch(()=>{byId("liquidity-time").textContent="Liquidity calculation unavailable";});
 }
+
+let liquidityStudy=null;
+function drawLiquidityStudy(){
+ if(!liquidityStudy||!byId("liq-study-horizon"))return;
+ const h=byId("liq-study-horizon").value,l=byId("liq-study-lead").value,k=byId("liq-study-measure").value;
+ const study=liquidityStudy.studies[h],stat=study?.stats?.[k]?.[l],root=byId("liq-study-chart");
+ if(!stat){root.textContent="No comparable data.";return;}
+ const pts=study.points.map(p=>({x:p.features[l]?.[k],y:p.btc_return,date:p.origin,month:p.features[l]?.observation_month})).filter(p=>finite(p.x)&&finite(p.y));
+ byId("liq-study-stats").textContent="Pearson r: "+num(stat.r)+" · monthly origins: "+stat.n+" · non-overlapping windows: "+stat.nonoverlap_n+" · non-overlapping r: "+num(stat.nonoverlap_r);
+ const body=byId("liq-study-body");body.replaceChildren();
+ for(const lead of liquidityStudy.leads){const tr=document.createElement("tr"),s=study.stats[k][lead];cell(tr,"th",lead+" months");robustCell(tr,s.r);cell(tr,"td",s.n);robustCell(tr,s.nonoverlap_r);cell(tr,"td",s.nonoverlap_n);body.append(tr);}
+ if(pts.length<2){root.textContent="Insufficient aligned observations.";return;}
+ const ns="http://www.w3.org/2000/svg",e=(tag,a,t)=>{const n=document.createElementNS(ns,tag);for(const [key,val] of Object.entries(a))n.setAttribute(key,String(val));if(t!==undefined)n.textContent=t;return n;};
+ const bounds=arr=>{const lo=Math.min(0,...arr),hi=Math.max(0,...arr),pad=Math.max((hi-lo)*.08,.1);return [lo-pad,hi+pad];};
+ const [xmin,xmax]=bounds(pts.map(p=>p.x)),[ymin,ymax]=bounds(pts.map(p=>p.y));
+ const x=v=>76+(v-xmin)/(xmax-xmin)*650,y=v=>275-(v-ymin)/(ymax-ymin)*235;
+ const svg=e("svg",{viewBox:"0 0 760 335",role:"img","aria-label":"Scatterplot of annual four-economy M2 growth against subsequent Bitcoin log returns"});
+ for(let i=0;i<=4;i++){const a=xmin+(xmax-xmin)*i/4,b=ymin+(ymax-ymin)*i/4;svg.append(e("line",{x1:x(a),x2:x(a),y1:40,y2:275,stroke:"#344454"}),e("text",{x:x(a),y:292,"text-anchor":"middle",fill:"#a3b2c2","font-size":11},a.toFixed(1)+"%"),e("line",{x1:76,x2:726,y1:y(b),y2:y(b),stroke:"#344454"}),e("text",{x:69,y:y(b)+4,"text-anchor":"end",fill:"#a3b2c2","font-size":11},b.toFixed(0)+"%"));}
+ svg.append(e("line",{x1:x(0),x2:x(0),y1:40,y2:275,stroke:"#8193a3","stroke-dasharray":"4 4"}),e("line",{x1:76,x2:726,y1:y(0),y2:y(0),stroke:"#8193a3","stroke-dasharray":"4 4"}));
+ for(const p of pts){const dot=e("circle",{cx:x(p.x),cy:y(p.y),r:4,fill:"#7fbcdf",opacity:.75});dot.append(e("title",{},p.date+" · M2 month "+p.month+" · growth "+p.x.toFixed(2)+"% · BTC forward log return "+p.y.toFixed(2)+"%"));svg.append(dot);}
+ svg.append(e("text",{x:400,y:320,"text-anchor":"middle",fill:"#a3b2c2","font-size":12},"Annual M2 growth (%)"),e("text",{x:76,y:20,fill:"#a3b2c2","font-size":12},"Future BTC log return (%)"));
+ root.replaceChildren(svg);
+}
+if(byId("liq-study-horizon")){
+ for(const id of ["liq-study-horizon","liq-study-lead","liq-study-measure"])byId(id).addEventListener("change",drawLiquidityStudy);
+ loadReport("liquidity-study").then(r=>{if(r.status!=="exploratory"||!r.studies)throw Error("Invalid liquidity study");liquidityStudy=r;drawLiquidityStudy();}).catch(()=>{byId("liq-study-stats").textContent="Comparison report unavailable.";});
+}
