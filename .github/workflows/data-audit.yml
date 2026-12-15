@@ -24,18 +24,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Run offline coverage tests
         run: |
           python3 research/collect.py --self-test
           python3 research/correlations.py --self-test
       - name: Collect coverage metadata
+        id: collect
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python3 research/collect.py --store
       - name: Calculate exploratory correlations
         run: python3 research/correlations.py
       - name: Publish metadata and aggregate correlations
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -43,8 +46,15 @@ jobs:
           if test -f docs/data/correlations.json; then git add docs/data/correlations.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update daily data coverage and research results"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase FETCH_HEAD
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              sleep 3
+            done
+            exit 1
           fi
       - name: Flag collection failures
         run: |
