@@ -12,6 +12,7 @@ on:
       - 'research/correlations.py'
       - 'research/robustness.py'
       - 'research/market.py'
+      - 'research/liquidity.py'
 
 permissions:
   contents: write
@@ -34,6 +35,7 @@ jobs:
           python3 research/correlations.py --self-test
           python3 research/robustness.py --self-test
           python3 research/market.py --self-test
+          python3 research/liquidity.py --self-test
       - name: Collect coverage metadata
         id: collect
         env:
@@ -45,6 +47,8 @@ jobs:
         run: python3 research/correlations.py
       - name: Calculate robustness diagnostics
         run: python3 research/robustness.py
+      - name: Calculate international liquidity
+        run: python3 research/liquidity.py
       - name: Publish metadata and aggregate correlations
         if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
         run: |
@@ -52,6 +56,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/coverage.json
           if test -f docs/data/market.json; then git add docs/data/market.json; fi
+          if test -f docs/data/liquidity.json; then git add docs/data/liquidity.json; fi
           if test -f docs/data/correlations.json; then git add docs/data/correlations.json; fi
           if test -f docs/data/robustness.json; then git add docs/data/robustness.json; fi
           if ! git diff --cached --quiet; then
