@@ -36,7 +36,7 @@ function heat(id,data,correlation){const body=byId(id);body.replaceChildren();fo
 function validForecast(f){if(!f||!["validated","baseline"].includes(f.status))return false;const q=[f.q05,f.q25,f.q50,f.q75,f.q95];return q.every((v,i)=>finite(v)&&v>0&&(i===0||v>=q[i-1]));}
 function chart(spot,forecasts){const root=byId("chart");const points=horizons.filter(h=>validForecast(forecasts?.[h])).map(h=>({h,...forecasts[h]}));if(!finite(spot)||spot<=0||points.length===0)return;const ns="http://www.w3.org/2000/svg";const el=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e};const svg=el("svg",{viewBox:"0 0 720 280",role:"img","aria-label":"Forecast median with marginal 50 and 90 percent predictive intervals"});const all=[spot,...points.flatMap(p=>[p.q05,p.q95])];const lo=Math.min(...all)*.9,hi=Math.max(...all)*1.1;const x=h=>85+h/730*600,y=v=>240-(v-lo)/(hi-lo)*215;for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4;svg.append(el("line",{x1:85,x2:685,y1:y(p),y2:y(p),stroke:"#344454"}),el("text",{x:77,y:y(p)+4,"text-anchor":"end",fill:"#a3b2c2","font-size":11},usd(p)));}svg.append(el("circle",{cx:x(0),cy:y(spot),r:4,fill:"#f5ae55"}));const series=[{h:0,q05:spot,q25:spot,q50:spot,q75:spot,q95:spot},...points];for(const [a,b,opacity] of [["q05","q95",.15],["q25","q75",.28]]){const path=series.map(p=>x(p.h)+","+y(p[a])).concat([...series].reverse().map(p=>x(p.h)+","+y(p[b]))).join(" ");svg.append(el("polygon",{points:path,fill:"#7b9ac2",opacity}));}svg.append(el("polyline",{points:series.map(p=>x(p.h)+","+y(p.q50)).join(" "),fill:"none",stroke:"#f5ae55","stroke-width":2.5,"stroke-dasharray":"6 3"}));for(const p of points){svg.append(el("circle",{cx:x(p.h),cy:y(p.q50),r:4,fill:"#f5ae55"}));}for(const h of [0,90,180,365,730])svg.append(el("text",{x:x(h),y:260,"text-anchor":"middle",fill:"#a3b2c2","font-size":11},h===0?"As of":h+"D"));root.replaceChildren(svg);const note=document.createElement("span");note.className="note";note.textContent="Median (amber); 50% and 90% intervals (shading). Interpolation is visual only.";root.append(note);}
 function render(snapshot){const ready=snapshot?.schema_version===1&&snapshot?.status==="published"&&typeof snapshot?.as_of==="string"&&Number.isFinite(Date.parse(snapshot.as_of));const s=ready?snapshot:{};const f=s.forecasts??{},v=s.validation??{};heat("signal-body",s.signals,false);const fb=byId("forecast-body"),vb=byId("validation-body");fb.replaceChildren();vb.replaceChildren();for(const h of horizons){const row=document.createElement("tr"),p=f[h];cell(row,"th",h+" days"+(validForecast(p)&&p.status==="baseline"?" (baseline)":""));for(const key of ["q05","q25","q50","q75","q95"])cell(row,"td",validForecast(p)?usd(p[key]):"—");cell(row,"td",validForecast(p)?pct(p.p_up):"—");fb.append(row);const vr=document.createElement("tr");cell(vr,"th",h+"D");cell(vr,"td",num(v[h]?.r2));cell(vr,"td",pct(v[h]?.coverage90));cell(vr,"td",Number.isInteger(v[h]?.n)&&v[h].n>0?String(v[h].n):"—");vb.append(vr);}if(!ready)return;byId("status").textContent="Published research snapshot · "+s.as_of+" · check timestamp before use";byId("spot").textContent=usd(s.spot_usd);byId("asof").textContent=s.as_of;byId("model").textContent=typeof s.model_version==="string"?s.model_version:"Model version unavailable";if(validForecast(f[90])){byId("median90").textContent=usd(f[90].q50);byId("prob90").textContent=pct(f[90].p_up);}byId("skill90").textContent=num(v[90]?.r2);if(Number.isInteger(s.cycle?.block_height)&&s.cycle.block_height>=0){const height=s.cycle.block_height;const progress=(height%210000)/210000;byId("cycle-live").textContent="As-of block "+height.toLocaleString("en-US")+" · "+(progress*100).toFixed(1)+"% through subsidy cycle.";}chart(s.spot_usd,f);}
-head("signal-head");head("corr-head");heat("signal-body",{},false);
+head("signal-head");head("corr-head");
 const validationBody=byId("validation-body");if(validationBody){const row=document.createElement("tr"),td=cell(row,"td","Independent validation pending; see prospective scorecard.");td.colSpan=4;validationBody.append(row);}
 
 function renderCoverage(report){
@@ -302,4 +302,33 @@ if(byId("archive-horizon")){
  const initial=byId("initial-forecast-batch");
  if(initial){try{const b=JSON.parse(initial.textContent);renderForecast({schema_version:1,status:"experimental",latest_batches:[b],scores:[],entries:b.forecasts.flatMap(f=>Object.entries(f.predictions).map(([model,p])=>({issued_on:b.issued_on,model,horizon_days:f.horizon_days,target_date:f.target_date,predicted_usd:p,actual_usd:null,status:"pending"})))});}catch(err){console.warn("Forecast fallback",err);}}
  loadReport("forecast-log").then(renderForecast).catch(()=>{if(!forecastLog)byId("forecast-time").textContent="Forecast ledger unavailable";});
+}
+
+let signalReport=null;
+const signalLabels={us_m2:"US M2 growth",global_usd:"International M2 · USD growth",global_fixed:"International M2 · constant FX",fed_liquidity:"Fed net liquidity",usd:"US dollar strength",real_yields:"Real yields",nasdaq:"Nasdaq momentum",vix:"VIX",mvrv:"MVRV",issuance:"Bitcoin supply inflation",halving:"Halving cycle position",hash_rate:"Hash rate growth",momentum:"Bitcoin momentum",stablecoins:"Stablecoin supply",etf_flows:"ETF flows",holders:"Long-term holder supply",carry:"Futures carry",funding:"Funding / open interest",liquidations:"Liquidation exposure",intercept:"Baseline intercept",total:"Total predicted log return"};
+function drawSignals(){
+ if(!signalReport)return;
+ const model=byId("signal-model").value,body=byId("signal-body");body.replaceChildren();
+ for(const [key,label] of Object.entries(signalLabels)){
+  const row=document.createElement("tr");cell(row,"th",label);
+  for(const h of horizons){
+   const entry=signalReport.models?.[model]?.[h];
+   const v=key==="total"?entry?.total_pp:key==="intercept"?entry?.intercept_pp:entry?.contributions_pp?.[key];
+   const ok=finite(v),td=cell(row,"td",ok?(v>0?"+":"")+v.toFixed(2)+" pp":"—",!ok?"missing":v>0?"positive":v<0?"negative":"neutral");
+   if(ok&&v!==0){const a=.18+.6*Math.min(1,Math.abs(v)/10);td.style.backgroundColor=v>0?"rgba(35,148,107,"+a+")":"rgba(200,67,87,"+a+")";}
+   td.title=ok?"Log-return contribution: "+v.toFixed(4)+" pp · forecast "+usd(entry?.predicted_usd):entry?.reason??"Not used or unavailable";
+   if(ok)td.tabIndex=0;
+  }
+  body.append(row);
+ }
+}
+if(byId("signal-model")){
+ byId("signal-model").addEventListener("change",drawSignals);
+ loadReport("signals").then(r=>{
+  if(r.status!=="experimental"||!r.models)throw Error("Invalid attribution report");
+  signalReport=r;
+  byId("signal-time").textContent="Forecast "+r.batch_id+" · reference "+r.price_date;
+  byId("signal-detail").textContent="Reference "+usd(r.price_usd)+" · calculated "+r.as_of+" · "+r.method;
+  drawSignals();
+ }).catch(()=>{byId("signal-time").textContent="Attribution unavailable";byId("signal-detail").textContent="No verified model contributions available. Historical correlations are shown separately.";});
 }
