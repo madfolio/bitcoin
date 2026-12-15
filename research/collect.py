@@ -117,7 +117,7 @@ def vintage_summary(rows,today):
 
 def cm_observations(metric,today):
     # Request each metric separately so restricted metrics cannot block the rest.
-    start = START if metric in {"PriceUSD","ReferenceRateUSD"} else (today-timedelta(days=120)).isoformat()
+    start = START
     params={"assets":"btc","metrics":metric,"frequency":"1d","start_time":start,
             "end_time":(today-timedelta(days=1)).isoformat(),"page_size":1000}
     rows=[]
@@ -173,7 +173,7 @@ def run():
             result=coverage(((r["time"],r.get(metric)) for r in rows),"daily",today)
             results.append({"source":"Coin Metrics API","series":metric,**result,
                             "availability":"retrospective API; publication timing not audited",
-                            "scope":"2015 onward" if metric in {"PriceUSD","ReferenceRateUSD"} else "recent 120 days"})
+                            "scope":"2015 onward"})
             if store:
                 snapshots.append({"source":"Coin Metrics API","series":metric,"type":"retrospective","rows":rows})
         except Exception as exc:
