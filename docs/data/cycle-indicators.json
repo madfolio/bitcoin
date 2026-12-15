@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "status": "descriptive",
+  "retrieved_at": "2026-12-15T11:27:56.167241+00:00",
+  "price_date": "2026-12-14",
+  "rows": [
+    {
+      "id": "pi",
+      "label": "Pi Cycle Top ratio",
+      "value": 0.5055030321053581,
+      "unit": "\u00d7",
+      "date": "2026-12-14",
+      "state": "Below threshold",
+      "detail": "111-day SMA / (2 \u00d7 350-day SMA); level 1 is the crossover threshold, not a guaranteed top.",
+      "source": "Coin Metrics"
+    },
+    {
+      "id": "weekly",
+      "label": "200-week moving average",
+      "value": 68584.85606104636,
+      "unit": "USD",
+      "date": "2026-12-13",
+      "state": "Below average",
+      "detail": "200 consecutive Sunday reference observations; current price deviation shown separately.",
+      "deviation_pct": -33.449544618132364,
+      "source": "Coin Metrics"
+    },
+    {
+      "id": "puell",
+      "label": "Puell Multiple",
+      "value": 0.6317916210062525,
+      "unit": "\u00d7",
+      "date": "2026-12-14",
+      "state": "Below annual average",
+      "detail": "Daily new issuance \u00d7 reference price, divided by its 365-day mean; excludes fees.",
+      "source": "Coin Metrics"
+    },
+    {
+      "id": "fear",
+      "label": "Fear & Greed Index",
+      "value": 5,
+      "unit": "/100",
+      "date": "2026-12-15",
+      "state": "Extreme Fear",
+      "detail": "Provider's sentiment classification; may have a different observation date from BTC.",
+      "source": "Alternative.me"
+    }
+  ]
+}
