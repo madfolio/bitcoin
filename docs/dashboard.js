@@ -388,7 +388,7 @@ function renderCycleIndicators(report){
 }
 if(byId("cycle-indicators-body"))loadReport("cycle-indicators").then(renderCycleIndicators).catch(()=>{byId("cycle-indicators-date").textContent="Cycle report unavailable";});
 
-function renderOutlook(m,c,l,f,s){
+function renderOutlook(m,c,l,f,s,d){
  const root=byId("market-outlook-text"),stamp=byId("market-outlook-date");
  if(!root||!finite(m?.price_usd)||!Number.isFinite(Date.parse(m.price_date)))return;
  const price=m.price_usd,p=m.daily??[],last=p[p.length-1];
@@ -410,6 +410,8 @@ function renderOutlook(m,c,l,f,s){
  if(finite(mv?.value)&&mv.date===m.price_date){add("MVRV","#regime");add(" is "+mv.value.toFixed(3)+(mv.value<1?", indicating market value below realised value":mv.value>1?", indicating market value above realised value":", at realised value")+". ");}
  const v=l?.latest?.constant_fx_yoy;
  if(finite(v)&&typeof l.month==="string"){add("International M2","#liquidity");add(" is "+(v>0?"expanding":v<0?"contracting":"unchanged")+" ("+fmt(v)+" YoY, constant FX, "+l.month.slice(0,7)+"). ");}
+ const crowd=(d?.exchanges??[]).filter(x=>x.crowding?.startsWith("Long tilt")||x.crowding?.startsWith("Short tilt"));
+ if(crowd.length&&(Date.now()-Date.parse(d.retrieved_at))/86400000<=2){add("Derivatives positioning","#derivatives");add(" shows "+crowd.map(x=>x.exchange+" "+x.crowding.toLowerCase()).join(", ")+". ");}
  const batch=f?.latest_batches?.find(b=>b.forecasts?.some(z=>finite(z.predictions?.structural_shrunk)||finite(z.predictions?.combined_shrunk)));
  const matching=batch?.price_date===m.price_date&&batch.price_usd===price;
  function pair(h){const r=batch?.forecasts?.find(z=>z.horizon_days===h)?.predictions;return [r?.structural_shrunk,r?.combined_shrunk].filter(v=>finite(v)&&v>0);}
@@ -435,9 +437,35 @@ function renderOutlook(m,c,l,f,s){
  stamp.textContent="BTC observation "+m.price_date+" · data retrieved "+m.retrieved_at+(stale?" · STALE DATA":"");
 }
 if(byId("market-outlook-text")){
- Promise.allSettled(["market","cycle-indicators","liquidity","forecast-log","signals"].map(loadReport)).then(results=>{
+ Promise.allSettled(["market","cycle-indicators","liquidity","forecast-log","signals","derivatives"].map(loadReport)).then(results=>{
   const values=results.map(r=>r.status==="fulfilled"?r.value:null);
   if(!values[0]){byId("market-outlook-date").textContent="Dated fallback below · latest market data unavailable";return;}
   renderOutlook(...values);
  }).catch(()=>{byId("market-outlook-date").textContent="Dated fallback below · latest outlook unavailable";});
 }
+
+function renderDerivatives(r){
+ if(r?.status!=="descriptive"||!Array.isArray(r.exchanges))throw Error("Invalid derivatives report");
+ const body=byId("derivatives-body");body.replaceChildren();
+ const fp=v=>finite(v)?(v>0?"+":"")+v.toFixed(3)+"%":"—";
+ for(const x of r.exchanges){
+   const tr=document.createElement("tr");cell(tr,"th",x.exchange);
+   const a=x.accounts,t=x.top_positions,o=x.oi,f=x.funding;
+   const split=(r)=>r&&finite(r.long_pct)&&finite(r.short_pct)?r.long_pct.toFixed(1)+"% / "+r.short_pct.toFixed(1)+"%":"—";
+   const account=cell(tr,"td",split(a));if(a){account.title="Account shares, not position size; "+new Date(a.timestamp).toISOString();}
+   const top=cell(tr,"td",split(t));if(t)top.title="Top trader position shares; "+new Date(t.timestamp).toISOString();
+   const fund=cell(tr,"td",fp(f?.pct_24h));if(f)fund.title=f.settlements+" settlements; last "+new Date(f.last_timestamp).toISOString();
+   cell(tr,"td",finite(o?.btc)?o.btc.toLocaleString("en-US",{maximumFractionDigits:1})+" BTC":"—");
+   cell(tr,"td",finite(o?.quote_notional)?(o.quote_notional/1e9).toFixed(3)+"bn "+o.quote:"—");
+   cell(tr,"td",fp(x.oi_7d_pct));cell(tr,"td",fp(x.oi_supply_pct));
+   const flag=cell(tr,"td",x.crowding??"Unavailable");flag.title="Account tilt and funding agree; rising OI is an additional context flag, not a liquidation probability.";
+   cell(tr,"td",Object.entries(x.errors??{}).map(([k,v])=>k+": "+v).join("; ")||"—");body.append(tr);
+ }
+ byId("derivatives-date").textContent="Retrieved "+r.retrieved_at+" · "+r.archive_days+" archived days"+((Date.now()-Date.parse(r.retrieved_at))/86400000>2?" · STALE":"");
+ const hist=byId("derivatives-history-body");hist.replaceChildren();
+ for(const b of [...(r.history??[])].reverse().slice(0,14))for(const x of b.exchanges){const tr=document.createElement("tr");cell(tr,"th",b.day);cell(tr,"td",x.exchange);cell(tr,"td",finite(x.accounts?.long_pct)?x.accounts.long_pct.toFixed(1)+"%":"—");cell(tr,"td",fp(x.funding?.pct_24h));cell(tr,"td",finite(x.oi?.btc)?num(x.oi.btc):"—");hist.append(tr);}
+ if(!hist.children.length){const tr=document.createElement("tr"),td=cell(tr,"td","No successful archived observations yet.");td.colSpan=5;hist.append(tr);}
+ const cb=byId("derivatives-corr-body");cb.replaceChildren();
+ for(const x of r.correlations??[]){const tr=document.createElement("tr");cell(tr,"th",x.exchange);cell(tr,"td",x.indicator==="long_pct"?"Long account share":x.indicator==="funding_24h"?"24h funding":"7d OI change");cell(tr,"td",x.horizon_days+"D");cell(tr,"td",x.n);cell(tr,"td",num(x.r),!finite(x.r)?"missing":x.r>0?"positive":x.r<0?"negative":"neutral");cb.append(tr);}
+}
+if(byId("derivatives-body"))loadReport("derivatives").then(renderDerivatives).catch(()=>{byId("derivatives-date").textContent="No published derivatives snapshot yet";});
