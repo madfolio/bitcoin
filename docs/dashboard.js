@@ -2,6 +2,30 @@
 const horizons=[7,30,90,180,365,730];
 const groups={"global_m2":"Global M2","fed_liquidity":"Fed liquidity","usd":"US dollar strength","real_yields":"US real yields","nasdaq":"Nasdaq momentum","vix":"Volatility / VIX","stablecoins":"Stablecoin supply","etf_flows":"Spot ETF flows","halving":"Halving and issuance","miners":"Miner economics","mvrv":"MVRV / realised value","holders":"Long-term holder supply","carry":"Futures carry","funding":"Funding / open interest","liquidations":"Liquidation exposure","sentiment":"Sentiment / momentum"};
 const byId=id=>document.getElementById(id);
+async function loadReport(name){
+ const local="data/"+name+".json";
+ const raw="https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/"+name+".json";
+ const paths=location.hostname==="madfolio.github.io"?[raw,local]:[local];
+ const stamp=Math.floor(Date.now()/300000);
+ const attempts=await Promise.allSettled(paths.map(async path=>{
+   const controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),8000);
+   try{
+     const response=await fetch(path+"?v="+stamp,{cache:"no-store",signal:controller.signal});
+     if(!response.ok)throw Error("HTTP "+response.status);
+     const data=await response.json();
+     if(data?.schema_version!==1)throw Error("Invalid schema");
+     return data;
+   }finally{clearTimeout(timer);}
+ }));
+ const available=attempts.filter(x=>x.status==="fulfilled").map(x=>x.value);
+ const embedded=byId("initial-"+name);
+ if(embedded){try{const d=JSON.parse(embedded.textContent);if(d?.schema_version===1)available.push(d);}catch(err){console.warn("Invalid embedded snapshot",name);}}
+ if(!available.length)throw Error("No available "+name+" snapshot");
+ const time=d=>Date.parse(d.retrieved_at??d.checked_at??d.as_of??"")||0;
+ return available.sort((a,b)=>time(b)-time(a))[0];
+}
+
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
 const usd=v=>finite(v)&&v>0?new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(v):"—";
 const pct=v=>finite(v)&&v>=0&&v<=1?(100*v).toFixed(1)+"%":"—";
@@ -13,7 +37,7 @@ function validForecast(f){if(!f||!["validated","baseline"].includes(f.status))re
 function chart(spot,forecasts){const root=byId("chart");const points=horizons.filter(h=>validForecast(forecasts?.[h])).map(h=>({h,...forecasts[h]}));if(!finite(spot)||spot<=0||points.length===0)return;const ns="http://www.w3.org/2000/svg";const el=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e};const svg=el("svg",{viewBox:"0 0 720 280",role:"img","aria-label":"Forecast median with marginal 50 and 90 percent predictive intervals"});const all=[spot,...points.flatMap(p=>[p.q05,p.q95])];const lo=Math.min(...all)*.9,hi=Math.max(...all)*1.1;const x=h=>85+h/730*600,y=v=>240-(v-lo)/(hi-lo)*215;for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4;svg.append(el("line",{x1:85,x2:685,y1:y(p),y2:y(p),stroke:"#344454"}),el("text",{x:77,y:y(p)+4,"text-anchor":"end",fill:"#a3b2c2","font-size":11},usd(p)));}svg.append(el("circle",{cx:x(0),cy:y(spot),r:4,fill:"#f5ae55"}));const series=[{h:0,q05:spot,q25:spot,q50:spot,q75:spot,q95:spot},...points];for(const [a,b,opacity] of [["q05","q95",.15],["q25","q75",.28]]){const path=series.map(p=>x(p.h)+","+y(p[a])).concat([...series].reverse().map(p=>x(p.h)+","+y(p[b]))).join(" ");svg.append(el("polygon",{points:path,fill:"#7b9ac2",opacity}));}svg.append(el("polyline",{points:series.map(p=>x(p.h)+","+y(p.q50)).join(" "),fill:"none",stroke:"#f5ae55","stroke-width":2.5,"stroke-dasharray":"6 3"}));for(const p of points){svg.append(el("circle",{cx:x(p.h),cy:y(p.q50),r:4,fill:"#f5ae55"}));}for(const h of [0,90,180,365,730])svg.append(el("text",{x:x(h),y:260,"text-anchor":"middle",fill:"#a3b2c2","font-size":11},h===0?"As of":h+"D"));root.replaceChildren(svg);const note=document.createElement("span");note.className="note";note.textContent="Median (amber); 50% and 90% intervals (shading). Interpolation is visual only.";root.append(note);}
 function render(snapshot){const ready=snapshot?.schema_version===1&&snapshot?.status==="published"&&typeof snapshot?.as_of==="string"&&Number.isFinite(Date.parse(snapshot.as_of));const s=ready?snapshot:{};const f=s.forecasts??{},v=s.validation??{};heat("signal-body",s.signals,false);const fb=byId("forecast-body"),vb=byId("validation-body");fb.replaceChildren();vb.replaceChildren();for(const h of horizons){const row=document.createElement("tr"),p=f[h];cell(row,"th",h+" days"+(validForecast(p)&&p.status==="baseline"?" (baseline)":""));for(const key of ["q05","q25","q50","q75","q95"])cell(row,"td",validForecast(p)?usd(p[key]):"—");cell(row,"td",validForecast(p)?pct(p.p_up):"—");fb.append(row);const vr=document.createElement("tr");cell(vr,"th",h+"D");cell(vr,"td",num(v[h]?.r2));cell(vr,"td",pct(v[h]?.coverage90));cell(vr,"td",Number.isInteger(v[h]?.n)&&v[h].n>0?String(v[h].n):"—");vb.append(vr);}if(!ready)return;byId("status").textContent="Published research snapshot · "+s.as_of+" · check timestamp before use";byId("spot").textContent=usd(s.spot_usd);byId("asof").textContent=s.as_of;byId("model").textContent=typeof s.model_version==="string"?s.model_version:"Model version unavailable";if(validForecast(f[90])){byId("median90").textContent=usd(f[90].q50);byId("prob90").textContent=pct(f[90].p_up);}byId("skill90").textContent=num(v[90]?.r2);if(Number.isInteger(s.cycle?.block_height)&&s.cycle.block_height>=0){const height=s.cycle.block_height;const progress=(height%210000)/210000;byId("cycle-live").textContent="As-of block "+height.toLocaleString("en-US")+" · "+(progress*100).toFixed(1)+"% through subsidy cycle.";}chart(s.spot_usd,f);}
 head("signal-head");head("corr-head");render(null);
-fetch(location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/latest.json":"data/latest.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("snapshot unavailable");return r.json()}).then(render).catch(()=>{byId("status").textContent="Research snapshot unavailable. No live forecast.";});
+loadReport("latest").then(render).catch(()=>{byId("status").textContent="Research snapshot unavailable. No live forecast.";});
 
 function renderCoverage(report){
  if(report?.schema_version!==1||!Array.isArray(report.series))throw Error("Invalid coverage report");
@@ -39,7 +63,7 @@ function renderCoverage(report){
 }
 // Actions token commits do not trigger branch-based Pages builds; read the current public metadata directly.
 const coverageURL=location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/coverage.json":"data/coverage.json";
-fetch(coverageURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Coverage unavailable");return r.json()}).then(renderCoverage).catch(()=>{byId("coverage-time").textContent="Coverage report unavailable";});
+loadReport("coverage").then(renderCoverage).catch(()=>{byId("coverage-time").textContent="Coverage report unavailable";});
 
 let researchReport=null;
 function renderResearch(){
@@ -69,7 +93,7 @@ function renderResearch(){
 }
 const researchURL=location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/correlations.json":"data/correlations.json";
 byId("corr-metric").addEventListener("change",renderResearch);
-fetch(researchURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Research unavailable");return r.json()}).then(r=>{
+loadReport("correlations").then(r=>{
  if(r.schema_version!==1||r.status!=="exploratory"||!Array.isArray(r.rows))throw Error("Invalid report");
  researchReport=r;
  byId("correlation-time").textContent="Calculated "+r.as_of+" · target: "+r.target+" · discovery labels through "+r.label_cutoff;
@@ -111,7 +135,7 @@ function renderRobust(){
 const robustURL=location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/robustness.json":"data/robustness.json";
 byId("robust-horizon").addEventListener("change",renderRobust);
 byId("robust-metric").addEventListener("change",renderRobust);
-fetch(robustURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Unavailable");return r.json()}).then(r=>{
+loadReport("robustness").then(r=>{
  if(r.schema_version!==1||r.status!=="exploratory"||!Array.isArray(r.rows))throw Error("Invalid report");
  robustReport=r;byId("robust-time").textContent="Calculated "+r.as_of+" · "+r.available_tests+"/"+r.planned_tests+" zero-lag tests available";renderRobust();
 }).catch(()=>{byId("robust-time").textContent="Robustness report unavailable";});
@@ -150,4 +174,5 @@ function renderMarket(m){
 }
 const marketURL=location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/market.json":"data/market.json";
 byId("market-range").addEventListener("change",drawMarket);
-fetch(marketURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Market snapshot unavailable");return r.json()}).then(renderMarket).catch(()=>{byId("market-date").textContent="Daily market snapshot unavailable; no substitute prices shown.";});
+const embeddedMarket=byId("initial-market");if(embeddedMarket){try{renderMarket(JSON.parse(embeddedMarket.textContent));}catch(err){console.warn("Embedded market snapshot unavailable",err);}}
+loadReport("market").then(renderMarket).catch(()=>{if(!marketReport)byId("market-date").textContent="Daily market snapshot unavailable; reload or inspect the published data.";});
