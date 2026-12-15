@@ -18,7 +18,9 @@ from urllib.request import Request, urlopen
 START = "2015-01-01"
 FRED = {"M2SL":"monthly","WALCL":"weekly","WDTGAL":"weekly",
         "RRPONTSYD":"business daily","DTWEXBGS":"business daily",
-        "DFII10":"business daily","NASDAQ100":"business daily","VIXCLS":"business daily","CBBTCUSD":"daily"}
+        "DFII10":"business daily","NASDAQ100":"business daily","VIXCLS":"business daily","CBBTCUSD":"daily",
+        "M2NS":"monthly","DEXUSEU":"business daily","DEXCHUS":"business daily",
+        "DEXJPUS":"business daily"}
 BTC = ["PriceUSD","ReferenceRateUSD","CapMVRVCur","SplyCur","IssTotNtv","HashRate","BlkCnt"]
 BTC_URL = "https://raw.githubusercontent.com/coinmetrics/data/master/csv/btc.csv"
 CM_URL = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
@@ -134,6 +136,82 @@ def cm_observations(metric,today):
         params["next_page_token"]=token
     raise RuntimeError("Pagination limit reached")
 
+# International money supply and crypto liquidity: coverage only until
+# provider definitions, revisions and publication lags are audited.
+ECB_M2 = "M.U2.N.V.M20.X.1.U2.2300.Z01.E"
+BOJ_M2 = "MAM1NAM2M2MO"
+CHINA_M2 = "money-supply/money-and-quasi-money-m2/value"
+ECB_URL = "https://data-api.ecb.europa.eu/service/data/BSI/" + ECB_M2
+BOJ_URL = "https://www.stat-search.boj.or.jp/api/v1/getDataCode"
+CHINA_URL = "https://raw.githubusercontent.com/Liquid-dash/pbocscraper/main/data/web/money_supply.json"
+STABLE_URL = "https://stablecoins.llama.fi/stablecoincharts/all"
+
+def month_day(period):
+    text=str(period)
+    if re.fullmatch(r"\d{6}",text):
+        text=text[:4]+"-"+text[4:]
+    if not re.fullmatch(r"\d{4}-\d{2}",text):
+        raise ValueError("Unexpected monthly period")
+    return date.fromisoformat(text+"-01").isoformat()
+
+def ecb_m2(today):
+    data=fetch(ECB_URL,{"startPeriod":"2015-01","endPeriod":today.strftime("%Y-%m"),"format":"csvdata"})
+    reader=csv.DictReader(io.StringIO(data.decode("utf-8-sig")))
+    if not {"TIME_PERIOD","OBS_VALUE"}.issubset(reader.fieldnames or []):
+        raise RuntimeError("Unexpected ECB response")
+    rows=[{"date":month_day(r["TIME_PERIOD"]),"value":r["OBS_VALUE"],"unit":r.get("UNIT"),"unit_mult":r.get("UNIT_MULT")} for r in reader]
+    return rows
+
+def parse_boj(payload):
+    result=next((r for r in payload.get("RESULTSET",[]) if r.get("SERIES_CODE") in {BOJ_M2,"MD02_"+BOJ_M2}),None)
+    if not result or "MONTHLY" not in str(result.get("FREQUENCY","")).upper():
+        raise RuntimeError("BOJ monthly series not returned")
+    fields=result["VALUES"]; dates=fields["SURVEY_DATES"]; values=fields["VALUES"]
+    if len(dates)!=len(values):
+        raise RuntimeError("BOJ date/value length mismatch")
+    return [{"date":month_day(d),"value":v,"unit":result.get("UNIT",result.get("UNIT_EN"))} for d,v in zip(dates,values)]
+
+def boj_m2(today):
+    return parse_boj(json.loads(fetch(BOJ_URL,{"format":"json","lang":"en","db":"MD02","code":BOJ_M2,"startDate":"201501","endDate":today.strftime("%Y%m")})))
+
+def china_m2(today):
+    payload=json.loads(fetch(CHINA_URL))
+    series=next((s for s in payload["series"] if s.get("id")==CHINA_M2),None)
+    if not series:
+        raise RuntimeError("China M2 series not returned")
+    if series.get("unit")!="100 million yuan":
+        raise RuntimeError("China M2 units require review")
+    return [{"date":month_day(d),"value":v,"unit":series["unit"]} for d,v in series["data"] if d>="2015-01"]
+
+def parse_stables(payload):
+    if not isinstance(payload,list):
+        raise RuntimeError("Unexpected stablecoin response")
+    return [{"date":datetime.fromtimestamp(int(r["date"]),timezone.utc).date().isoformat(),
+             "value":r.get("totalCirculating",{}).get("peggedUSD"),"unit":"USD-pegged token units"} for r in payload]
+
+def stable_supply(today):
+    return parse_stables(json.loads(fetch(STABLE_URL)))
+
+def audit_extensions(today,results,snapshots,store):
+    specs=[
+        ("ECB","Euro area M2 NSA","monthly",ecb_m2,"Latest revision; historical release times not verified"),
+        ("Bank of Japan","Japan M2 NSA","monthly",boj_m2,"Latest revision; historical release times not verified"),
+        ("PBoC via pbocscraper","China M2 NSA","monthly",china_m2,"Third-party mirror; reconcile against PBoC before modeling"),
+        ("DefiLlama","USD-pegged stablecoin supply","daily",stable_supply,"Retrospective supply; historical release times not verified"),
+    ]
+    for provider,series,freq,adapter,quality in specs:
+        try:
+            rows=adapter(today)
+            result=coverage(((r["date"],r["value"]) for r in rows),freq,today)
+            if any(number(r["value"]) is not None and number(r["value"])<0 for r in rows):
+                result["status"]="review"
+            results.append({"source":provider,"series":series,**result,"availability":quality})
+            if store:
+                snapshots.append({"source":provider,"series":series,"type":"retrospective","rows":rows})
+        except Exception as exc:
+            reason=str(exc) if isinstance(exc,RuntimeError) else type(exc).__name__
+            results.append(unavailable(provider,series,freq,reason))
+
 def save_snapshot(store,now,records):
     # Local-only archive: GitHub runner storage is ephemeral. No public artifacts.
     store.mkdir(parents=True,exist_ok=True)
@@ -205,6 +283,7 @@ def run():
         except Exception as exc:
             reason=str(exc) if isinstance(exc,RuntimeError) else type(exc).__name__
             results.append(unavailable("FRED",series,freq,reason))
+    audit_extensions(today,results,snapshots,store)
     report={"schema_version":1,"checked_at":now.isoformat(),"fred_start":START,
             "status":"coverage audit only","series":results}
     if store:
@@ -237,6 +316,11 @@ def self_test():
         files=list(Path(directory).glob("*.json.gz"))
         with gzip.open(files[0],"rb") as handle:
             assert hashlib.sha256(handle.read()).hexdigest()==digest
+    assert month_day(202601)=="2026-01-01"
+    assert month_day("2026-01")=="2026-01-01"
+    fixture={"RESULTSET":[{"SERIES_CODE":BOJ_M2,"FREQUENCY":"MONTHLY","VALUES":{"SURVEY_DATES":[202601],"VALUES":[2]}}]}
+    assert parse_boj(fixture)[0]["value"]==2
+    assert parse_stables([{"date":0,"totalCirculating":{"peggedUSD":12,"peggedEUR":9}}])[0]["value"]==12
     print("Coverage self-tests passed")
 
 if __name__=="__main__":
