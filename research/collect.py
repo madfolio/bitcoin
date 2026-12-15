@@ -1,5 +1,7 @@
 """Daily data coverage audit. Research only; never publish source observations."""
 import csv
+import gzip
+import hashlib
 import io
 import json
 import math
@@ -16,9 +18,10 @@ from urllib.request import Request, urlopen
 START = "2015-01-01"
 FRED = {"M2SL":"monthly","WALCL":"weekly","WDTGAL":"weekly",
         "RRPONTSYD":"business daily","DTWEXBGS":"business daily",
-        "DFII10":"business daily","NASDAQ100":"business daily","VIXCLS":"business daily"}
+        "DFII10":"business daily","NASDAQ100":"business daily","VIXCLS":"business daily","CBBTCUSD":"daily"}
 BTC = ["PriceUSD","ReferenceRateUSD","CapMVRVCur","SplyCur","IssTotNtv","HashRate","BlkCnt"]
 BTC_URL = "https://raw.githubusercontent.com/coinmetrics/data/master/csv/btc.csv"
+CM_URL = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
 OUT = Path("docs/data/coverage.json")
 
@@ -72,7 +75,7 @@ def coverage(rows, frequency, today):
     valid = sorted(d for d,v in seen.items() if v is not None)
     last = valid[-1] if valid else None
     age = (today-last).days if last else None
-    limit = {"daily":4,"business daily":7,"weekly":16,"monthly":65}[frequency]
+    limit = {"daily":4,"business daily":7,"weekly":16,"monthly":90}[frequency]
     status = "empty" if not valid else "review" if duplicates else "stale" if age > limit else "collected"
     return {"status":status,"first":str(valid[0]) if valid else None,
             "last":str(last) if last else None,"observations":len(valid),
@@ -112,15 +115,48 @@ def vintage_summary(rows,today):
             "last_vintage":str(max(v for o,v in dated)) if dated else None,
             "availability":"initial-release dates only; full revision reconstruction pending"}
 
+def cm_observations(metric,today):
+    # Request each metric separately so restricted metrics cannot block the rest.
+    start = START if metric in {"PriceUSD","ReferenceRateUSD"} else (today-timedelta(days=120)).isoformat()
+    params={"assets":"btc","metrics":metric,"frequency":"1d","start_time":start,
+            "end_time":(today-timedelta(days=1)).isoformat(),"page_size":1000}
+    rows=[]
+    seen=set()
+    for _ in range(100):
+        page=json.loads(fetch(CM_URL,params))
+        rows.extend(page["data"])
+        token=page.get("next_page_token")
+        if not token:
+            return rows
+        if token in seen:
+            raise RuntimeError("Repeated pagination token")
+        seen.add(token)
+        params["next_page_token"]=token
+    raise RuntimeError("Pagination limit reached")
+
+def save_snapshot(store,now,records):
+    # Local-only archive: GitHub runner storage is ephemeral. No public artifacts.
+    store.mkdir(parents=True,exist_ok=True)
+    path=store/(now.strftime("%Y%m%dT%H%M%S%fZ")+".json.gz")
+    payload=json.dumps({"schema_version":1,"retrieved_at":now.isoformat(),
+                        "datasets":records},allow_nan=False,separators=(",",":")).encode()
+    with gzip.open(path,"xb") as out:
+        out.write(payload)
+    return hashlib.sha256(payload).hexdigest()
+
 def run():
     now=datetime.now(timezone.utc)
     today=now.date()
     key=os.getenv("FRED_API_KEY", "").strip()
     results=[]
+    snapshots=[]
+    store=Path(os.getenv('RESEARCH_DATA_DIR','research-data')) if '--store' in sys.argv else None
     try:
         reader=csv.DictReader(io.StringIO(fetch(BTC_URL).decode("utf-8-sig")))
         fields=reader.fieldnames or []
         rows=list(reader)
+        if store:
+            snapshots.append({"source":"Coin Metrics archive","type":"retrospective","rows":rows})
         for series in BTC:
             if series not in fields:
                 results.append(unavailable("Coin Metrics",series,"daily","Column not supplied"))
@@ -131,6 +167,18 @@ def run():
     except Exception as exc:
         reason=str(exc) if isinstance(exc,RuntimeError) else type(exc).__name__
         results.extend(unavailable("Coin Metrics",s,"daily",reason) for s in BTC)
+    for metric in BTC:
+        try:
+            rows=cm_observations(metric,today)
+            result=coverage(((r["time"],r.get(metric)) for r in rows),"daily",today)
+            results.append({"source":"Coin Metrics API","series":metric,**result,
+                            "availability":"retrospective API; publication timing not audited",
+                            "scope":"2015 onward" if metric in {"PriceUSD","ReferenceRateUSD"} else "recent 120 days"})
+            if store:
+                snapshots.append({"source":"Coin Metrics API","series":metric,"type":"retrospective","rows":rows})
+        except Exception as exc:
+            reason=str(exc) if isinstance(exc,RuntimeError) else type(exc).__name__
+            results.append(unavailable("Coin Metrics API",metric,"daily",reason))
     for series,freq in FRED.items():
         if not key:
             results.append(unavailable("FRED",series,freq,"FRED_API_KEY missing"))
@@ -143,9 +191,14 @@ def run():
             result=coverage(((r["date"],r["value"]) for r in rows),freq,today)
             entry={"source":"FRED","series":series,**result,
                    "availability":"current revision only; not backtest-ready"}
-            if series in {"M2SL","WALCL"}:
+            if store:
+                snapshots.append({"source":"FRED","series":series,"type":"current_revision","rows":rows})
+            if series in FRED:
                 try:
-                    entry.update(vintage_summary(fred_observations(series,key,today,True),today))
+                    initial_rows=fred_observations(series,key,today,True)
+                    entry.update(vintage_summary(initial_rows,today))
+                    if store:
+                        snapshots.append({"source":"ALFRED","series":series,"type":"initial_release","rows":initial_rows})
                 except Exception:
                     entry["vintage_audit"]="Initial-release request failed"
             results.append(entry)
@@ -154,6 +207,8 @@ def run():
             results.append(unavailable("FRED",series,freq,reason))
     report={"schema_version":1,"checked_at":now.isoformat(),"fred_start":START,
             "status":"coverage audit only","series":results}
+    if store:
+        report["local_snapshot_sha256"]=save_snapshot(store,now,snapshots)
     OUT.parent.mkdir(parents=True,exist_ok=True)
     tmp=OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf-8")
@@ -174,6 +229,14 @@ def self_test():
     assert coverage([],"monthly",today)["status"]=="empty"
     v=vintage_summary([{"date":"2025-12-01","realtime_start":"2026-01-02","value":"4"}],today)
     assert v["initial_release_observations"]==1
+    assert coverage([("2025-10-01","1")],"monthly",date(2025,12,15))["status"]=="collected"
+    import tempfile
+    with tempfile.TemporaryDirectory() as directory:
+        fixed=datetime(2026,1,5,tzinfo=timezone.utc)
+        digest=save_snapshot(Path(directory),fixed,[{"series":"test","rows":[]}])
+        files=list(Path(directory).glob("*.json.gz"))
+        with gzip.open(files[0],"rb") as handle:
+            assert hashlib.sha256(handle.read()).hexdigest()==digest
     print("Coverage self-tests passed")
 
 if __name__=="__main__":
