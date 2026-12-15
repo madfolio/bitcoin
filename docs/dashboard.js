@@ -390,49 +390,79 @@ if(byId("cycle-indicators-body"))loadReport("cycle-indicators").then(renderCycle
 
 function renderOutlook(m,c,l,f,s,d){
  const root=byId("market-outlook-text"),stamp=byId("market-outlook-date");
- if(!root||!finite(m?.price_usd)||!Number.isFinite(Date.parse(m.price_date)))return;
+ if(!root||!finite(m?.price_usd)||m.price_usd<=0||!Number.isFinite(Date.parse(m.price_date)))return;
  const price=m.price_usd,p=m.daily??[],last=p[p.length-1];
  const complete=p.length>=200&&last?.date===m.price_date&&p.every((r,i)=>finite(r.usd)&&r.usd>0&&(!i||Date.parse(r.date)-Date.parse(p[i-1].date)===86400000));
  const avg=n=>complete?p.slice(-n).reduce((a,r)=>a+r.usd,0)/n:null;
  const a=avg(50),b=avg(200),votes=[finite(b)?price-b:null,finite(a)&&finite(b)?a-b:null,m.returns_pct?.[90]];
  const bull=votes.filter(v=>finite(v)&&v>0).length,bear=votes.filter(v=>finite(v)&&v<0).length,n=votes.filter(finite).length;
  const regime=n<3?"unclassified":bull>=2?"bullish":bear>=2?"bearish":"mixed";
- const fmt=v=>(v>0?"+":"")+v.toFixed(2)+"%";
- const chunks=[];
- const add=(t,href)=>{if(href){const el=document.createElement("a");el.href=href;el.textContent=t;chunks.push(el);}else chunks.push(document.createTextNode(t));};
- add("Bitcoin is in a ");add(regime==="unclassified"?"regime with insufficient data":regime+" market regime","#regime");
- if(n===3)add(" ("+bull+" bullish, "+bear+" bearish trend votes)");
- add(finite(m.returns_pct?.[90])?", with a 90-day return of "+fmt(m.returns_pct[90])+". ":". ");
+ const paragraphs=[document.createElement("p"),document.createElement("p")];
+ let paragraph=paragraphs[0];
+ const add=(t,href)=>{if(href){const el=document.createElement("a");el.href=href;el.textContent=t;paragraph.append(el);}else paragraph.append(document.createTextNode(t));};
+ const fmt=v=>Math.abs(v).toFixed(1)+"%";
+ const approximate=v=>usd(Math.max(1,Math.round(v/100)*100));
+ const r90=m.returns_pct?.[90];
+ add(regime==="bearish"?"Bitcoin remains under pressure":regime==="bullish"?"Bitcoin's price trend is positive":regime==="mixed"?"Bitcoin's price trend is mixed":"There is not enough data to classify Bitcoin's price trend");
+ if(finite(r90))add(r90<0?", having fallen "+fmt(r90)+" over the past three months":r90>0?", having gained "+fmt(r90)+" over the past three months":", with little net change over the past three months");
+ add(". ");
+ if(n===3){
+   if(bear===3||bull===3){add("All three ");add("market trend indicators","#regime");add(" are "+(bear===3?"bearish":"bullish")+". ");}
+   else{add("The ");add("market trend indicators","#regime");add(" show "+bull+" positive and "+bear+" negative readings. ");}
+ }
  const fear=c?.price_date===m.price_date?c.rows?.find(r=>r.id==="fear"):null;
  const fearAge=fear?.date?(Date.now()-Date.parse(fear.date))/86400000:Infinity;
- if(finite(fear?.value)&&fearAge<=4&&fearAge>=-1){add("Sentiment","#cycle-indicators");add(" is "+String(fear.state).toLowerCase()+" ("+fear.value+"/100, "+fear.date+"). ");}
+ if(finite(fear?.value)&&fearAge<=4&&fearAge>=-1){
+   add("Investor sentiment","#cycle-indicators");
+   add(" is classified as "+String(fear.state).toLowerCase()+" ("+fear.value+"/100 on the Fear & Greed Index). ");
+ }
  const mv=m.indicators?.find(i=>i.series==="CapMVRVCur");
- if(finite(mv?.value)&&mv.date===m.price_date){add("MVRV","#regime");add(" is "+mv.value.toFixed(3)+(mv.value<1?", indicating market value below realised value":mv.value>1?", indicating market value above realised value":", at realised value")+". ");}
+ if(finite(mv?.value)&&mv.date===m.price_date){
+   add("Bitcoin's ");add("market value relative to its estimated on-chain cost basis (MVRV)","#regime");
+   add(" is "+mv.value.toFixed(2)+(mv.value<1?", suggesting depressed valuations, although prices could still fall. ":mv.value>1?", meaning market value exceeds that estimate of cost basis. ":", meaning the two valuations are approximately equal. "));
+ }
  const v=l?.latest?.constant_fx_yoy;
- if(finite(v)&&typeof l.month==="string"){add("International M2","#liquidity");add(" is "+(v>0?"expanding":v<0?"contracting":"unchanged")+" ("+fmt(v)+" YoY, constant FX, "+l.month.slice(0,7)+"). ");}
+ if(finite(v)&&typeof l.month==="string"){
+   add("Money supply across four major economies","#liquidity");
+   add(v>0?" grew by "+fmt(v):v<0?" contracted by "+fmt(v):" was unchanged");
+   add(" year on year in "+l.month.slice(0,7)+", excluding exchange-rate effects. ");
+ }
  const crowd=(d?.exchanges??[]).filter(x=>x.crowding?.startsWith("Long tilt")||x.crowding?.startsWith("Short tilt"));
- if(crowd.length&&(Date.now()-Date.parse(d.retrieved_at))/86400000<=2){add("Derivatives positioning","#derivatives");add(" shows "+crowd.map(x=>x.exchange+" "+x.crowding.toLowerCase()).join(", ")+". ");}
+ const age=(Date.now()-Date.parse(d?.retrieved_at??""))/86400000;
+ if(crowd.length&&age>=-1&&age<=2){
+   add("Futures positioning","#derivatives");add(" shows ");
+   add(crowd.map(x=>x.exchange+(x.crowding.startsWith("Long")?" tilted towards buyers":" tilted towards sellers")+(x.crowding.includes("rising OI")?" with growing outstanding positions":"")).join("; ")+". Crowded positions can amplify a move in the opposite direction. ");
+ }
+ paragraph=paragraphs[1];
  const batch=f?.latest_batches?.find(b=>b.forecasts?.some(z=>finite(z.predictions?.structural_shrunk)||finite(z.predictions?.combined_shrunk)));
  const matching=batch?.price_date===m.price_date&&batch.price_usd===price;
  function pair(h){const r=batch?.forecasts?.find(z=>z.horizon_days===h)?.predictions;return [r?.structural_shrunk,r?.combined_shrunk].filter(v=>finite(v)&&v>0);}
- function describe(values){
-  if(values.length===1)return "one available model projects "+usd(values[0]);
-  const direction=values.every(v=>v>price)?"both project gains":values.every(v=>v<price)?"both project declines":values.every(v=>v===price)?"both project unchanged price":"the models disagree on direction";
-  return direction+" ("+values.map(usd).join(" and ")+")";
+ function targets(values){return values.length===1||approximate(Math.min(...values))===approximate(Math.max(...values))?approximate(values[0]):approximate(Math.min(...values))+"–"+approximate(Math.max(...values));}
+ function direction(values){
+  if(values.length===1)return values[0]>price?"one available model projects a rise":values[0]<price?"one available model projects a fall":"one available model projects little change";
+  if(values.every(v=>v>price))return "both models project gains";
+  if(values.every(v=>v<price))return "both models project declines";
+  if(values.every(v=>v===price))return "both models project no change";
+  return "the models differ on direction";
  }
  const p90=matching?pair(90):[],p365=matching?pair(365):[];
  if(p90.length||p365.length){
-  add("Experimental forecasts","#forecast");add(": ");
-  if(p90.length)add("at 90 days, "+describe(p90)+(p365.length?"; ":".")); 
-  if(p365.length)add("at one year, "+describe(p365)+".");
+  add("Looking ahead, our ");add("experimental price forecasts","#forecast");add(" ");
+  if(p90.length){
+    const small=p90.every(v=>Math.abs(v/price-1)<.05);
+    add(small?"suggest little net change over the next three months, with model targets around "+targets(p90):"indicate that "+direction(p90)+" over the next three months, with targets around "+targets(p90));
+    add(". ");
+  }
+  if(p365.length){add("Over the next year, "+direction(p365)+", with targets around "+targets(p365)+". ");}
   const entry=s?.batch_id===batch.id?s.models?.combined_shrunk?.["90"]:null;
   if(entry&&entry.predicted_usd===batch.forecasts.find(z=>z.horizon_days===90)?.predictions?.combined_shrunk){
    const neg=Object.entries(entry.contributions_pp??{}).filter(([k,v])=>finite(v)&&v<0).sort((a,b)=>a[1]-b[1]);
-   if(neg.length){add(" The largest negative 90-day combined-model contribution is "+(signalLabels[neg[0][0]]??neg[0][0])+" ("+neg[0][1].toFixed(2)+" log pp; ");add("drivers","#signals");add(").");}
+   const labels={usd:"US dollar movements",real_yields:"changes in inflation-adjusted US interest rates",mvrv:"Bitcoin valuation",issuance:"the rate of new Bitcoin issuance",halving:"the position in the halving cycle",momentum:"recent Bitcoin price momentum",global_fixed:"money supply growth excluding currency movements",global_usd:"money supply growth measured in dollars",fed_liquidity:"Federal Reserve net liquidity",us_m2:"US money supply growth",nasdaq:"Nasdaq performance",vix:"equity market volatility",hash_rate:"mining hash rate growth"};
+   if(neg.length){add("The main factor weighing on the combined three-month forecast is ");add(labels[neg[0][0]]??signalLabels[neg[0][0]]??neg[0][0],"#signals");add(". ");}
   }
- }else {add(" No matching current ridge ");add("forecast","#forecast");add(" is available.");}
- add(" Predictions remain experimental; see ");add("model testing","#model-study");add(".");
- root.replaceChildren(...chunks);
+  add("These are model estimates, not reliable price targets; ");add("live forecast accuracy","#forecast");add(" is still being measured.");
+ }else{add("A matching current ");add("experimental price forecast","#forecast");add(" is not available. ");}
+ root.replaceChildren(...paragraphs);
  const stale=(Date.now()-Date.parse(m.price_date))/86400000>4;
  stamp.textContent="BTC observation "+m.price_date+" · data retrieved "+m.retrieved_at+(stale?" · STALE DATA":"");
 }
