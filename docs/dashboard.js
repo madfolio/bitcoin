@@ -40,3 +40,38 @@ function renderCoverage(report){
 // Actions token commits do not trigger branch-based Pages builds; read the current public metadata directly.
 const coverageURL=location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/coverage.json":"data/coverage.json";
 fetch(coverageURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Coverage unavailable");return r.json()}).then(renderCoverage).catch(()=>{byId("coverage-time").textContent="Coverage report unavailable";});
+
+let researchReport=null;
+function renderResearch(){
+ if(!researchReport)return;
+ const metric=byId("corr-metric").value;
+ const body=byId("corr-body");body.replaceChildren();
+ for(const item of researchReport.rows){
+   const row=document.createElement("tr");
+   const label=cell(row,"th",item.label);
+   label.title=item.source+" | "+item.quality;
+   const sub=document.createElement("small");sub.style.display="block";sub.style.color="var(--muted)";sub.textContent=item.quality;label.append(sub);
+   for(const h of horizons){
+     const c=item.cells?.[h];const v=c?.[metric];
+     const ok=finite(v)&&Math.abs(v)<=1;
+     const td=cell(row,"td",ok?(v>0?"+":"")+v.toFixed(2):"—",!ok?"missing":v>0?"positive":v<0?"negative":"neutral");
+     if(ok){
+       const strength=Math.min(1,Math.abs(v));
+       if(v!==0)td.style.backgroundColor=v>0?"rgba(35,148,107,"+(0.18+strength*0.60)+")":"rgba(200,67,87,"+(0.18+strength*0.60)+")";
+       td.tabIndex=0;
+       const note=[c.first+" to "+c.last,"Weekly observations: "+c.n,"Non-overlapping windows: "+c.nonoverlap_n,"Pearson 95% block interval: "+(Array.isArray(c.ci)?c.ci.join(" to "):"unavailable"),"Exploratory, not validated"].join(" | ");
+       td.title=note;td.setAttribute("aria-label",td.textContent+" | "+note);
+       const count=document.createElement("small");count.style.display="block";count.style.opacity=".8";count.textContent="n="+(metric==="nonoverlap_r"?c.nonoverlap_n:c.n);td.append(count);
+     }
+   }
+   body.append(row);
+ }
+}
+const researchURL=location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/correlations.json":"data/correlations.json";
+byId("corr-metric").addEventListener("change",renderResearch);
+fetch(researchURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Research unavailable");return r.json()}).then(r=>{
+ if(r.schema_version!==1||r.status!=="exploratory"||!Array.isArray(r.rows))throw Error("Invalid report");
+ researchReport=r;
+ byId("correlation-time").textContent="Calculated "+r.as_of+" · target: "+r.target+" · discovery labels through "+r.label_cutoff;
+ renderResearch();
+}).catch(()=>{byId("correlation-time").textContent="Historical correlation report unavailable. No predictions are shown.";});
