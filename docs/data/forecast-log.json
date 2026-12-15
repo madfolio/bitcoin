@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "status": "experimental",
-  "retrieved_at": "2026-12-15T11:27:56.167241+00:00",
-  "as_of": "2026-12-15T11:30:18.858866+00:00",
+  "retrieved_at": "2026-12-15T11:38:41.202310+00:00",
+  "as_of": "2026-12-15T11:40:07.458864+00:00",
   "labels": {
     "zero": "Unchanged price",
     "drift": "Price-only shrunk drift",
