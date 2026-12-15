@@ -1,0 +1,916 @@
+{
+  "schema_version": 1,
+  "status": "descriptive",
+  "retrieved_at": "2026-12-15T09:25:41.323707+00:00",
+  "month": "2026-10-01",
+  "latest": {
+    "month": "2026-10-01",
+    "usd_trillion": 103.8262,
+    "usd_yoy": 8.0599,
+    "constant_fx_yoy": 5.7738,
+    "regions": [
+      {
+        "id": "us",
+        "label": "United States",
+        "currency": "USD",
+        "usd_trillion": 23.4597,
+        "local_yoy": 5.9019,
+        "constant_fx_contribution_pp": 1.3607
+      },
+      {
+        "id": "euro",
+        "label": "Euro area",
+        "currency": "EUR",
+        "usd_trillion": 18.4771,
+        "local_yoy": 4.0137,
+        "constant_fx_contribution_pp": 0.7714
+      },
+      {
+        "id": "china",
+        "label": "China",
+        "currency": "CNY",
+        "usd_trillion": 53.7159,
+        "local_yoy": 7.1386,
+        "constant_fx_contribution_pp": 3.4971
+      },
+      {
+        "id": "japan",
+        "label": "Japan",
+        "currency": "JPY",
+        "usd_trillion": 8.1735,
+        "local_yoy": 1.6541,
+        "constant_fx_contribution_pp": 0.1445
+      }
+    ]
+  },
+  "history": [
+    {
+      "month": "2015-01-01",
+      "usd_trillion": 50.6483,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-02-01",
+      "usd_trillion": 50.5394,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-03-01",
+      "usd_trillion": 50.4589,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-04-01",
+      "usd_trillion": 50.932,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-05-01",
+      "usd_trillion": 51.6199,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-06-01",
+      "usd_trillion": 52.0227,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-07-01",
+      "usd_trillion": 52.2485,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-08-01",
+      "usd_trillion": 52.0937,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-09-01",
+      "usd_trillion": 52.3676,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-10-01",
+      "usd_trillion": 52.5741,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-11-01",
+      "usd_trillion": 52.2962,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2015-12-01",
+      "usd_trillion": 52.7544,
+      "usd_yoy": null,
+      "constant_fx_yoy": null
+    },
+    {
+      "month": "2016-01-01",
+      "usd_trillion": 53.0051,
+      "usd_yoy": 4.6533,
+      "constant_fx_yoy": 8.6153
+    },
+    {
+      "month": "2016-02-01",
+      "usd_trillion": 53.7162,
+      "usd_yoy": 6.286,
+      "constant_fx_yoy": 8.302
+    },
+    {
+      "month": "2016-03-01",
+      "usd_trillion": 54.6093,
+      "usd_yoy": 8.2252,
+      "constant_fx_yoy": 8.4463
+    },
+    {
+      "month": "2016-04-01",
+      "usd_trillion": 55.4521,
+      "usd_yoy": 8.8747,
+      "constant_fx_yoy": 8.3483
+    },
+    {
+      "month": "2016-05-01",
+      "usd_trillion": 55.5598,
+      "usd_yoy": 7.6326,
+      "constant_fx_yoy": 7.9452
+    },
+    {
+      "month": "2016-06-01",
+      "usd_trillion": 56.1274,
+      "usd_yoy": 7.8902,
+      "constant_fx_yoy": 8.017
+    },
+    {
+      "month": "2016-07-01",
+      "usd_trillion": 55.9079,
+      "usd_yoy": 7.004,
+      "constant_fx_yoy": 7.4307
+    },
+    {
+      "month": "2016-08-01",
+      "usd_trillion": 56.8047,
+      "usd_yoy": 9.0434,
+      "constant_fx_yoy": 7.8801
+    },
+    {
+      "month": "2016-09-01",
+      "usd_trillion": 56.8608,
+      "usd_yoy": 8.5801,
+      "constant_fx_yoy": 7.9657
+    },
+    {
+      "month": "2016-10-01",
+      "usd_trillion": 56.3989,
+      "usd_yoy": 7.275,
+      "constant_fx_yoy": 7.9497
+    },
+    {
+      "month": "2016-11-01",
+      "usd_trillion": 55.8628,
+      "usd_yoy": 6.82,
+      "constant_fx_yoy": 7.9283
+    },
+    {
+      "month": "2016-12-01",
+      "usd_trillion": 55.2936,
+      "usd_yoy": 4.8133,
+      "constant_fx_yoy": 7.887
+    },
+    {
+      "month": "2017-01-01",
+      "usd_trillion": 56.0655,
+      "usd_yoy": 5.7738,
+      "constant_fx_yoy": 7.8694
+    },
+    {
+      "month": "2017-02-01",
+      "usd_trillion": 56.415,
+      "usd_yoy": 5.024,
+      "constant_fx_yoy": 7.7848
+    },
+    {
+      "month": "2017-03-01",
+      "usd_trillion": 56.9554,
+      "usd_yoy": 4.2962,
+      "constant_fx_yoy": 7.7423
+    },
+    {
+      "month": "2017-04-01",
+      "usd_trillion": 57.4014,
+      "usd_yoy": 3.5154,
+      "constant_fx_yoy": 7.5126
+    },
+    {
+      "month": "2017-05-01",
+      "usd_trillion": 57.6374,
+      "usd_yoy": 3.7394,
+      "constant_fx_yoy": 7.0549
+    },
+    {
+      "month": "2017-06-01",
+      "usd_trillion": 58.8089,
+      "usd_yoy": 4.7777,
+      "constant_fx_yoy": 7.0249
+    },
+    {
+      "month": "2017-07-01",
+      "usd_trillion": 59.2122,
+      "usd_yoy": 5.9102,
+      "constant_fx_yoy": 6.8032
+    },
+    {
+      "month": "2017-08-01",
+      "usd_trillion": 60.467,
+      "usd_yoy": 6.4471,
+      "constant_fx_yoy": 6.7276
+    },
+    {
+      "month": "2017-09-01",
+      "usd_trillion": 61.1255,
+      "usd_yoy": 7.5003,
+      "constant_fx_yoy": 6.8356
+    },
+    {
+      "month": "2017-10-01",
+      "usd_trillion": 60.637,
+      "usd_yoy": 7.5145,
+      "constant_fx_yoy": 6.6973
+    },
+    {
+      "month": "2017-11-01",
+      "usd_trillion": 61.0977,
+      "usd_yoy": 9.371,
+      "constant_fx_yoy": 6.6594
+    },
+    {
+      "month": "2017-12-01",
+      "usd_trillion": 61.6897,
+      "usd_yoy": 11.5676,
+      "constant_fx_yoy": 6.3385
+    },
+    {
+      "month": "2018-01-01",
+      "usd_trillion": 63.3288,
+      "usd_yoy": 12.9549,
+      "constant_fx_yoy": 6.0261
+    },
+    {
+      "month": "2018-02-01",
+      "usd_trillion": 64.238,
+      "usd_yoy": 13.867,
+      "constant_fx_yoy": 5.9033
+    },
+    {
+      "month": "2018-03-01",
+      "usd_trillion": 64.8574,
+      "usd_yoy": 13.874,
+      "constant_fx_yoy": 5.5794
+    },
+    {
+      "month": "2018-04-01",
+      "usd_trillion": 64.8967,
+      "usd_yoy": 13.0576,
+      "constant_fx_yoy": 5.5051
+    },
+    {
+      "month": "2018-05-01",
+      "usd_trillion": 64.0404,
+      "usd_yoy": 11.1091,
+      "constant_fx_yoy": 5.6696
+    },
+    {
+      "month": "2018-06-01",
+      "usd_trillion": 64.1184,
+      "usd_yoy": 9.0283,
+      "constant_fx_yoy": 5.6926
+    },
+    {
+      "month": "2018-07-01",
+      "usd_trillion": 63.0947,
+      "usd_yoy": 6.5569,
+      "constant_fx_yoy": 5.7819
+    },
+    {
+      "month": "2018-08-01",
+      "usd_trillion": 62.7059,
+      "usd_yoy": 3.7027,
+      "constant_fx_yoy": 5.5267
+    },
+    {
+      "month": "2018-09-01",
+      "usd_trillion": 63.0037,
+      "usd_yoy": 3.0727,
+      "constant_fx_yoy": 5.5918
+    },
+    {
+      "month": "2018-10-01",
+      "usd_trillion": 62.4413,
+      "usd_yoy": 2.9756,
+      "constant_fx_yoy": 5.3593
+    },
+    {
+      "month": "2018-11-01",
+      "usd_trillion": 62.616,
+      "usd_yoy": 2.4851,
+      "constant_fx_yoy": 5.3239
+    },
+    {
+      "month": "2018-12-01",
+      "usd_trillion": 63.4084,
+      "usd_yoy": 2.786,
+      "constant_fx_yoy": 5.4508
+    },
+    {
+      "month": "2019-01-01",
+      "usd_trillion": 64.6416,
+      "usd_yoy": 2.0731,
+      "constant_fx_yoy": 5.7187
+    },
+    {
+      "month": "2019-02-01",
+      "usd_trillion": 64.6471,
+      "usd_yoy": 0.6369,
+      "constant_fx_yoy": 5.6332
+    },
+    {
+      "month": "2019-03-01",
+      "usd_trillion": 65.3147,
+      "usd_yoy": 0.7051,
+      "constant_fx_yoy": 5.9955
+    },
+    {
+      "month": "2019-04-01",
+      "usd_trillion": 65.3408,
+      "usd_yoy": 0.6843,
+      "constant_fx_yoy": 5.9976
+    },
+    {
+      "month": "2019-05-01",
+      "usd_trillion": 65.0461,
+      "usd_yoy": 1.5703,
+      "constant_fx_yoy": 6.0597
+    },
+    {
+      "month": "2019-06-01",
+      "usd_trillion": 65.8549,
+      "usd_yoy": 2.7082,
+      "constant_fx_yoy": 6.0782
+    },
+    {
+      "month": "2019-07-01",
+      "usd_trillion": 65.9086,
+      "usd_yoy": 4.4599,
+      "constant_fx_yoy": 6.0007
+    },
+    {
+      "month": "2019-08-01",
+      "usd_trillion": 65.6956,
+      "usd_yoy": 4.7677,
+      "constant_fx_yoy": 6.3028
+    },
+    {
+      "month": "2019-09-01",
+      "usd_trillion": 65.5577,
+      "usd_yoy": 4.0537,
+      "constant_fx_yoy": 6.3553
+    },
+    {
+      "month": "2019-10-01",
+      "usd_trillion": 65.7168,
+      "usd_yoy": 5.2456,
+      "constant_fx_yoy": 6.594
+    },
+    {
+      "month": "2019-11-01",
+      "usd_trillion": 66.4839,
+      "usd_yoy": 6.1771,
+      "constant_fx_yoy": 6.7323
+    },
+    {
+      "month": "2019-12-01",
+      "usd_trillion": 67.1035,
+      "usd_yoy": 5.8275,
+      "constant_fx_yoy": 6.7785
+    },
+    {
+      "month": "2020-01-01",
+      "usd_trillion": 67.9492,
+      "usd_yoy": 5.1168,
+      "constant_fx_yoy": 6.6526
+    },
+    {
+      "month": "2020-02-01",
+      "usd_trillion": 67.4823,
+      "usd_yoy": 4.3856,
+      "constant_fx_yoy": 6.9092
+    },
+    {
+      "month": "2020-03-01",
+      "usd_trillion": 69.556,
+      "usd_yoy": 6.4938,
+      "constant_fx_yoy": 8.5933
+    },
+    {
+      "month": "2020-04-01",
+      "usd_trillion": 70.7033,
+      "usd_yoy": 8.2069,
+      "constant_fx_yoy": 10.7915
+    },
+    {
+      "month": "2020-05-01",
+      "usd_trillion": 71.8418,
+      "usd_yoy": 10.4477,
+      "constant_fx_yoy": 12.2842
+    },
+    {
+      "month": "2020-06-01",
+      "usd_trillion": 73.4803,
+      "usd_yoy": 11.5791,
+      "constant_fx_yoy": 12.8012
+    },
+    {
+      "month": "2020-07-01",
+      "usd_trillion": 74.3558,
+      "usd_yoy": 12.8166,
+      "constant_fx_yoy": 12.8697
+    },
+    {
+      "month": "2020-08-01",
+      "usd_trillion": 75.5473,
+      "usd_yoy": 14.996,
+      "constant_fx_yoy": 12.6414
+    },
+    {
+      "month": "2020-09-01",
+      "usd_trillion": 76.8176,
+      "usd_yoy": 17.1755,
+      "constant_fx_yoy": 13.2304
+    },
+    {
+      "month": "2020-10-01",
+      "usd_trillion": 77.2928,
+      "usd_yoy": 17.615,
+      "constant_fx_yoy": 13.1728
+    },
+    {
+      "month": "2020-11-01",
+      "usd_trillion": 78.8784,
+      "usd_yoy": 18.6429,
+      "constant_fx_yoy": 13.4436
+    },
+    {
+      "month": "2020-12-01",
+      "usd_trillion": 80.425,
+      "usd_yoy": 19.8521,
+      "constant_fx_yoy": 13.5245
+    },
+    {
+      "month": "2021-01-01",
+      "usd_trillion": 81.4215,
+      "usd_yoy": 19.8271,
+      "constant_fx_yoy": 13.5383
+    },
+    {
+      "month": "2021-02-01",
+      "usd_trillion": 81.754,
+      "usd_yoy": 21.1487,
+      "constant_fx_yoy": 14.1042
+    },
+    {
+      "month": "2021-03-01",
+      "usd_trillion": 82.0915,
+      "usd_yoy": 18.0221,
+      "constant_fx_yoy": 12.8077
+    },
+    {
+      "month": "2021-04-01",
+      "usd_trillion": 82.4372,
+      "usd_yoy": 16.596,
+      "constant_fx_yoy": 10.7714
+    },
+    {
+      "month": "2021-05-01",
+      "usd_trillion": 83.6007,
+      "usd_yoy": 16.3677,
+      "constant_fx_yoy": 9.5489
+    },
+    {
+      "month": "2021-06-01",
+      "usd_trillion": 84.3163,
+      "usd_yoy": 14.7468,
+      "constant_fx_yoy": 9.0026
+    },
+    {
+      "month": "2021-07-01",
+      "usd_trillion": 83.7697,
+      "usd_yoy": 12.6605,
+      "constant_fx_yoy": 8.8862
+    },
+    {
+      "month": "2021-08-01",
+      "usd_trillion": 84.1654,
+      "usd_yoy": 11.4076,
+      "constant_fx_yoy": 8.9699
+    },
+    {
+      "month": "2021-09-01",
+      "usd_trillion": 84.9803,
+      "usd_yoy": 10.6261,
+      "constant_fx_yoy": 8.8055
+    },
+    {
+      "month": "2021-10-01",
+      "usd_trillion": 84.7613,
+      "usd_yoy": 9.6626,
+      "constant_fx_yoy": 8.8275
+    },
+    {
+      "month": "2021-11-01",
+      "usd_trillion": 85.2437,
+      "usd_yoy": 8.0698,
+      "constant_fx_yoy": 8.5153
+    },
+    {
+      "month": "2021-12-01",
+      "usd_trillion": 86.105,
+      "usd_yoy": 7.0624,
+      "constant_fx_yoy": 8.6885
+    },
+    {
+      "month": "2022-01-01",
+      "usd_trillion": 86.8893,
+      "usd_yoy": 6.7154,
+      "constant_fx_yoy": 8.8087
+    },
+    {
+      "month": "2022-02-01",
+      "usd_trillion": 87.146,
+      "usd_yoy": 6.5954,
+      "constant_fx_yoy": 8.2726
+    },
+    {
+      "month": "2022-03-01",
+      "usd_trillion": 87.6897,
+      "usd_yoy": 6.8195,
+      "constant_fx_yoy": 8.3013
+    },
+    {
+      "month": "2022-04-01",
+      "usd_trillion": 86.4912,
+      "usd_yoy": 4.9177,
+      "constant_fx_yoy": 8.2245
+    },
+    {
+      "month": "2022-05-01",
+      "usd_trillion": 84.5823,
+      "usd_yoy": 1.1741,
+      "constant_fx_yoy": 7.9145
+    },
+    {
+      "month": "2022-06-01",
+      "usd_trillion": 85.2089,
+      "usd_yoy": 1.0586,
+      "constant_fx_yoy": 7.9623
+    },
+    {
+      "month": "2022-07-01",
+      "usd_trillion": 84.2834,
+      "usd_yoy": 0.6133,
+      "constant_fx_yoy": 7.9979
+    },
+    {
+      "month": "2022-08-01",
+      "usd_trillion": 84.2409,
+      "usd_yoy": 0.0897,
+      "constant_fx_yoy": 7.8025
+    },
+    {
+      "month": "2022-09-01",
+      "usd_trillion": 82.605,
+      "usd_yoy": -2.7951,
+      "constant_fx_yoy": 7.4065
+    },
+    {
+      "month": "2022-10-01",
+      "usd_trillion": 81.037,
+      "usd_yoy": -4.3939,
+      "constant_fx_yoy": 6.8295
+    },
+    {
+      "month": "2022-11-01",
+      "usd_trillion": 82.3999,
+      "usd_yoy": -3.3361,
+      "constant_fx_yoy": 6.7114
+    },
+    {
+      "month": "2022-12-01",
+      "usd_trillion": 84.8573,
+      "usd_yoy": -1.449,
+      "constant_fx_yoy": 5.943
+    },
+    {
+      "month": "2023-01-01",
+      "usd_trillion": 87.3091,
+      "usd_yoy": 0.4832,
+      "constant_fx_yoy": 6.0565
+    },
+    {
+      "month": "2023-02-01",
+      "usd_trillion": 86.7531,
+      "usd_yoy": -0.4508,
+      "constant_fx_yoy": 5.8789
+    },
+    {
+      "month": "2023-03-01",
+      "usd_trillion": 87.2009,
+      "usd_yoy": -0.5575,
+      "constant_fx_yoy": 5.3049
+    },
+    {
+      "month": "2023-04-01",
+      "usd_trillion": 87.449,
+      "usd_yoy": 1.1075,
+      "constant_fx_yoy": 4.7888
+    },
+    {
+      "month": "2023-05-01",
+      "usd_trillion": 86.522,
+      "usd_yoy": 2.2933,
+      "constant_fx_yoy": 4.4758
+    },
+    {
+      "month": "2023-06-01",
+      "usd_trillion": 86.0245,
+      "usd_yoy": 0.9572,
+      "constant_fx_yoy": 4.3176
+    },
+    {
+      "month": "2023-07-01",
+      "usd_trillion": 85.93,
+      "usd_yoy": 1.9537,
+      "constant_fx_yoy": 3.8227
+    },
+    {
+      "month": "2023-08-01",
+      "usd_trillion": 85.2552,
+      "usd_yoy": 1.204,
+      "constant_fx_yoy": 3.6206
+    },
+    {
+      "month": "2023-09-01",
+      "usd_trillion": 84.8478,
+      "usd_yoy": 2.715,
+      "constant_fx_yoy": 3.5396
+    },
+    {
+      "month": "2023-10-01",
+      "usd_trillion": 84.2027,
+      "usd_yoy": 3.9065,
+      "constant_fx_yoy": 3.5613
+    },
+    {
+      "month": "2023-11-01",
+      "usd_trillion": 85.6106,
+      "usd_yoy": 3.8964,
+      "constant_fx_yoy": 3.5501
+    },
+    {
+      "month": "2023-12-01",
+      "usd_trillion": 87.0162,
+      "usd_yoy": 2.5442,
+      "constant_fx_yoy": 3.8223
+    },
+    {
+      "month": "2024-01-01",
+      "usd_trillion": 87.2244,
+      "usd_yoy": -0.097,
+      "constant_fx_yoy": 3.5402
+    },
+    {
+      "month": "2024-02-01",
+      "usd_trillion": 86.9695,
+      "usd_yoy": 0.2494,
+      "constant_fx_yoy": 3.7829
+    },
+    {
+      "month": "2024-03-01",
+      "usd_trillion": 88.1507,
+      "usd_yoy": 1.0893,
+      "constant_fx_yoy": 4.1545
+    },
+    {
+      "month": "2024-04-01",
+      "usd_trillion": 87.0625,
+      "usd_yoy": -0.442,
+      "constant_fx_yoy": 3.8189
+    },
+    {
+      "month": "2024-05-01",
+      "usd_trillion": 87.1273,
+      "usd_yoy": 0.6997,
+      "constant_fx_yoy": 3.7952
+    },
+    {
+      "month": "2024-06-01",
+      "usd_trillion": 87.5425,
+      "usd_yoy": 1.7646,
+      "constant_fx_yoy": 3.6237
+    },
+    {
+      "month": "2024-07-01",
+      "usd_trillion": 87.3466,
+      "usd_yoy": 1.6486,
+      "constant_fx_yoy": 3.6368
+    },
+    {
+      "month": "2024-08-01",
+      "usd_trillion": 89.2919,
+      "usd_yoy": 4.7349,
+      "constant_fx_yoy": 3.9419
+    },
+    {
+      "month": "2024-09-01",
+      "usd_trillion": 90.793,
+      "usd_yoy": 7.0069,
+      "constant_fx_yoy": 4.3111
+    },
+    {
+      "month": "2024-10-01",
+      "usd_trillion": 90.0443,
+      "usd_yoy": 6.9376,
+      "constant_fx_yoy": 4.7949
+    },
+    {
+      "month": "2024-11-01",
+      "usd_trillion": 89.4182,
+      "usd_yoy": 4.4476,
+      "constant_fx_yoy": 4.9521
+    },
+    {
+      "month": "2024-12-01",
+      "usd_trillion": 89.2379,
+      "usd_yoy": 2.5532,
+      "constant_fx_yoy": 4.9539
+    },
+    {
+      "month": "2025-01-01",
+      "usd_trillion": 89.3497,
+      "usd_yoy": 2.4366,
+      "constant_fx_yoy": 4.9184
+    },
+    {
+      "month": "2025-02-01",
+      "usd_trillion": 90.0398,
+      "usd_yoy": 3.5303,
+      "constant_fx_yoy": 4.8961
+    },
+    {
+      "month": "2025-03-01",
+      "usd_trillion": 92.0959,
+      "usd_yoy": 4.4755,
+      "constant_fx_yoy": 4.8671
+    },
+    {
+      "month": "2025-04-01",
+      "usd_trillion": 92.8013,
+      "usd_yoy": 6.5917,
+      "constant_fx_yoy": 5.4563
+    },
+    {
+      "month": "2025-05-01",
+      "usd_trillion": 93.3655,
+      "usd_yoy": 7.1598,
+      "constant_fx_yoy": 5.4977
+    },
+    {
+      "month": "2025-06-01",
+      "usd_trillion": 94.819,
+      "usd_yoy": 8.3119,
+      "constant_fx_yoy": 5.5386
+    },
+    {
+      "month": "2025-07-01",
+      "usd_trillion": 94.9429,
+      "usd_yoy": 8.6967,
+      "constant_fx_yoy": 5.9362
+    },
+    {
+      "month": "2025-08-01",
+      "usd_trillion": 95.3015,
+      "usd_yoy": 6.7302,
+      "constant_fx_yoy": 5.8856
+    },
+    {
+      "month": "2025-09-01",
+      "usd_trillion": 96.3122,
+      "usd_yoy": 6.0789,
+      "constant_fx_yoy": 5.6493
+    },
+    {
+      "month": "2025-10-01",
+      "usd_trillion": 96.0821,
+      "usd_yoy": 6.7054,
+      "constant_fx_yoy": 5.7194
+    },
+    {
+      "month": "2025-11-01",
+      "usd_trillion": 96.4379,
+      "usd_yoy": 7.8505,
+      "constant_fx_yoy": 5.5259
+    },
+    {
+      "month": "2025-12-01",
+      "usd_trillion": 97.9036,
+      "usd_yoy": 9.7108,
+      "constant_fx_yoy": 5.8332
+    },
+    {
+      "month": "2026-01-01",
+      "usd_trillion": 99.3869,
+      "usd_yoy": 11.2336,
+      "constant_fx_yoy": 6.2389
+    },
+    {
+      "month": "2026-02-01",
+      "usd_trillion": 100.4001,
+      "usd_yoy": 11.5064,
+      "constant_fx_yoy": 6.3492
+    },
+    {
+      "month": "2026-03-01",
+      "usd_trillion": 100.965,
+      "usd_yoy": 9.6303,
+      "constant_fx_yoy": 6.1354
+    },
+    {
+      "month": "2026-04-01",
+      "usd_trillion": 101.6701,
+      "usd_yoy": 9.5567,
+      "constant_fx_yoy": 6.1506
+    },
+    {
+      "month": "2026-05-01",
+      "usd_trillion": 102.2563,
+      "usd_yoy": 9.5225,
+      "constant_fx_yoy": 6.3956
+    },
+    {
+      "month": "2026-06-01",
+      "usd_trillion": 102.6988,
+      "usd_yoy": 8.3104,
+      "constant_fx_yoy": 6.171
+    },
+    {
+      "month": "2026-07-01",
+      "usd_trillion": 102.3695,
+      "usd_yoy": 7.8222,
+      "constant_fx_yoy": 6.0484
+    },
+    {
+      "month": "2026-08-01",
+      "usd_trillion": 103.4364,
+      "usd_yoy": 8.536,
+      "constant_fx_yoy": 5.9058
+    },
+    {
+      "month": "2026-09-01",
+      "usd_trillion": 104.2151,
+      "usd_yoy": 8.2055,
+      "constant_fx_yoy": 5.8594
+    },
+    {
+      "month": "2026-10-01",
+      "usd_trillion": 103.8262,
+      "usd_yoy": 8.0599,
+      "constant_fx_yoy": 5.7738
+    }
+  ],
+  "coverage": {
+    "us": {
+      "latest_month": "2026-10-01"
+    },
+    "euro": {
+      "latest_month": "2026-10-01"
+    },
+    "china": {
+      "latest_month": "2026-11-01"
+    },
+    "japan": {
+      "latest_month": "2026-11-01"
+    }
+  },
+  "method": "NSA M2; same calendar month; monthly mean USD per local currency; constant-FX growth uses prior-year same-month exchange rates. Latest revisions, not publication-date aligned.",
+  "warning": "China via third-party mirror; preliminary composite. Mixed stock definitions, not global liquidity in full. Not backtest-ready."
+}
