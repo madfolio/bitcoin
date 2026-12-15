@@ -75,3 +75,43 @@ fetch(researchURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Research un
  byId("correlation-time").textContent="Calculated "+r.as_of+" · target: "+r.target+" · discovery labels through "+r.label_cutoff;
  renderResearch();
 }).catch(()=>{byId("correlation-time").textContent="Historical correlation report unavailable. No predictions are shown.";});
+
+let robustReport=null;
+function robustCell(row,v,detail){
+ const ok=finite(v)&&Math.abs(v)<=1;
+ const el=cell(row,"td",ok?(v>0?"+":"")+v.toFixed(2):"—",!ok?"missing":v>0?"positive":v<0?"negative":"neutral");
+ if(ok&&v!==0)el.style.backgroundColor=v>0?"rgba(35,148,107,"+(.18+Math.abs(v)*.60)+")":"rgba(200,67,87,"+(.18+Math.abs(v)*.60)+")";
+ if(detail)el.title=detail;
+ return el;
+}
+function renderRobust(){
+ if(!robustReport)return;
+ const h=byId("robust-horizon").value, metric=byId("robust-metric").value;
+ const head=byId("lag-head"), lag=byId("lag-body"), stability=byId("stability-body");
+ head.replaceChildren();cell(head,"th","Indicator");for(const l of robustReport.lags)cell(head,"th",l+"D");
+ lag.replaceChildren();stability.replaceChildren();
+ for(const item of robustReport.rows){
+   const c=item.cells?.[h],a=document.createElement("tr"),b=document.createElement("tr");
+   cell(a,"th",item.label);cell(b,"th",item.label);
+   for(const l of robustReport.lags){
+     const e=c?.lags?.[l];
+     robustCell(a,e?.[metric],e?"Matched weekly n="+e.n+" | "+e.first+" to "+e.last:"Unavailable");
+   }
+   lag.append(a);
+   const base=c?.base;
+   robustCell(b,base?.r);robustCell(b,base?.time_adjusted);robustCell(b,base?.time_cycle_adjusted);
+   for(let i=0;i<2;i++)robustCell(b,c?.periods?.[i]?.estimate?.r,c?.periods?.[i]?.estimate?"n="+c.periods[i].estimate.n:"Unavailable");
+   const roll=(c?.rolling??[]).map(x=>x.r).filter(finite);
+   cell(b,"td",roll.length?Math.min(...roll).toFixed(2)+" to "+Math.max(...roll).toFixed(2):"—");
+   cell(b,"td",base?.nonoverlap_n??"—");
+   cell(b,"td",finite(c?.test?.holm_p)?c.test.holm_p.toFixed(3):"—");
+   stability.append(b);
+ }
+}
+const robustURL=location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/robustness.json":"data/robustness.json";
+byId("robust-horizon").addEventListener("change",renderRobust);
+byId("robust-metric").addEventListener("change",renderRobust);
+fetch(robustURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Unavailable");return r.json()}).then(r=>{
+ if(r.schema_version!==1||r.status!=="exploratory"||!Array.isArray(r.rows))throw Error("Invalid report");
+ robustReport=r;byId("robust-time").textContent="Calculated "+r.as_of+" · "+r.available_tests+"/"+r.planned_tests+" zero-lag tests available";renderRobust();
+}).catch(()=>{byId("robust-time").textContent="Robustness report unavailable";});
