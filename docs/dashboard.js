@@ -241,3 +241,21 @@ if(byId("liq-study-horizon")){
  for(const id of ["liq-study-horizon","liq-study-lead","liq-study-measure"])byId(id).addEventListener("change",drawLiquidityStudy);
  loadReport("liquidity-study").then(r=>{if(r.status!=="exploratory"||!r.studies)throw Error("Invalid liquidity study");liquidityStudy=r;drawLiquidityStudy();}).catch(()=>{byId("liq-study-stats").textContent="Comparison report unavailable.";});
 }
+
+let modelStudy=null;
+function drawModelStudy(){
+ if(!modelStudy||!byId("model-study-horizon"))return;
+ const h=byId("model-study-horizon").value,mode=byId("model-study-mode").value;
+ const r=modelStudy.horizons[h],m=r?.[mode],body=byId("model-study-body");body.replaceChildren();
+ byId("model-study-info").textContent=(r?.first??"—")+" to "+(r?.last??"—")+" · n="+(m?.n??0)+" · minimum training rows "+(r?.min_train??0)+" · best baseline: "+(modelStudy.labels[m?.best_baseline]??"unavailable");
+ if(!m?.models){const tr=document.createElement("tr"),td=cell(tr,"td","Insufficient evaluation windows");td.colSpan=6;body.append(tr);return;}
+ for(const [k,v] of Object.entries(m.models)){
+   const tr=document.createElement("tr");cell(tr,"th",modelStudy.labels[k]);cell(tr,"td",num(v.rmse_log_pct));cell(tr,"td",num(v.mae_log_pct));cell(tr,"td",num(v.r2_vs_zero));
+   cell(tr,"td",num(v.r2_vs_best_baseline),finite(v.r2_vs_best_baseline)?v.r2_vs_best_baseline>0?"positive":v.r2_vs_best_baseline<0?"negative":"neutral":"missing");
+   cell(tr,"td",finite(v.direction_accuracy)?(v.direction_accuracy*100).toFixed(1)+"%":"—");body.append(tr);
+ }
+}
+if(byId("model-study-horizon")){
+ for(const id of ["model-study-horizon","model-study-mode"])byId(id).addEventListener("change",drawModelStudy);
+ loadReport("model-study").then(r=>{if(r.status!=="experimental"||!r.horizons||!r.labels)throw Error("Invalid model study");modelStudy=r;byId("model-study-date").textContent="Experimental model · "+r.version+" · "+r.retrieved_at;drawModelStudy();}).catch(()=>{byId("model-study-date").textContent="Model evaluation report unavailable.";});
+}
