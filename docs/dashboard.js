@@ -366,3 +366,19 @@ if(byId("regime-body")){
  loadReport("market").then(renderRegime).catch(()=>{if(!initial)byId("regime-date").textContent="Market report unavailable";});
  loadReport("liquidity").then(r=>{const v=r.latest?.constant_fx_yoy;byId("regime-liquidity").textContent=finite(v)?(v>0?"+":"")+v.toFixed(2)+"% · "+(v>0?"Expanding":v<0?"Contracting":"Unchanged")+" · "+r.month.slice(0,7):"Unavailable";}).catch(()=>{});
 }
+
+function renderCycleIndicators(report){
+ if(report?.status!=="descriptive"||!Array.isArray(report.rows))throw Error("Invalid cycle report");
+ const body=byId("cycle-indicators-body");body.replaceChildren();
+ for(const r of report.rows){
+  const tr=document.createElement("tr");cell(tr,"th",r.label);
+  cell(tr,"td",finite(r.value)?r.unit==="USD"?usd(r.value):r.unit==="/100"?r.value+"/100":r.value.toFixed(3)+"×":"—");
+  cell(tr,"td",r.state??"Unavailable",finite(r.value)?"":"missing");
+  cell(tr,"td",r.date??"—");
+  const detail=cell(tr,"td",r.detail+(finite(r.deviation_pct)?" Price vs SMA: "+r.deviation_pct.toFixed(2)+"%.":""));
+  if(r.id==="fear"){const a=document.createElement("a");a.href="https://alternative.me/crypto/fear-and-greed-index/";a.textContent=" Data: Alternative.me";detail.append(a);}
+  body.append(tr);
+ }
+ byId("cycle-indicators-date").textContent="BTC reference "+report.price_date+" · retrieved "+report.retrieved_at;
+}
+if(byId("cycle-indicators-body"))loadReport("cycle-indicators").then(renderCycleIndicators).catch(()=>{byId("cycle-indicators-date").textContent="Cycle report unavailable";});
