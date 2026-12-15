@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-15-ridge-v2",
+  "issued_on": "2026-12-15",
+  "issued_at": "2026-12-15T10:03:17.169075+00:00",
+  "price_date": "2026-12-14",
+  "price_usd": 45643.53,
+  "model_version": "ridge-v2-frozen-discovery",
+  "data_retrieved_at": "2026-12-15T10:01:11.098158+00:00",
+  "data_sha256": "8dc94d07d3ec002cbb8666652648c0e5b8142ed153d1e4bb4f8a55b4178b2423",
+  "source": "Coin Metrics PriceUSD",
+  "method": "Fixed discovery training through 2023; conservative ridge alpha 1, z clip 2.5, 75% zero-return weight. Experimental, not validated. Current data features use historical availability assumptions.",
+  "forecasts": [
+    {
+      "horizon_days": 7,
+      "target_date": "2026-12-21",
+      "training_n": 405,
+      "predictions": {
+        "zero": 45643.53,
+        "mean": 46163.1,
+        "structural_shrunk": 45700.51,
+        "combined_shrunk": 45617.08
+      }
+    },
+    {
+      "horizon_days": 30,
+      "target_date": "2027-01-13",
+      "training_n": 402,
+      "predictions": {
+        "zero": 45643.53,
+        "mean": 47952.73,
+        "structural_shrunk": 45944.68,
+        "combined_shrunk": 45636.57
+      }
+    },
+    {
+      "horizon_days": 90,
+      "target_date": "2027-03-14",
+      "training_n": 393,
+      "predictions": {
+        "zero": 45643.53,
+        "mean": 52747.03,
+        "structural_shrunk": 46550.55,
+        "combined_shrunk": 44880.45
+      }
+    },
+    {
+      "horizon_days": 180,
+      "target_date": "2027-06-12",
+      "training_n": 381,
+      "predictions": {
+        "zero": 45643.53,
+        "mean": 60106.43,
+        "structural_shrunk": 47378.7,
+        "combined_shrunk": 44548.67
+      }
+    },
+    {
+      "horizon_days": 365,
+      "target_date": "2027-12-14",
+      "training_n": 354,
+      "predictions": {
+        "zero": 45643.53,
+        "mean": 78995.75,
+        "structural_shrunk": 49621.76,
+        "combined_shrunk": 47348.7
+      }
+    },
+    {
+      "horizon_days": 730,
+      "target_date": "2028-12-13",
+      "training_n": 258,
+      "predictions": {
+        "zero": 45643.53,
+        "mean": 94047.56,
+        "structural_shrunk": 55156.87,
+        "combined_shrunk": 54874.16
+      }
+    }
+  ],
+  "training": {
+    "label_cutoff": "2023-12-31",
+    "feature_version": "ridge-discovery-v2",
+    "holdout_used": false
+  }
+}
