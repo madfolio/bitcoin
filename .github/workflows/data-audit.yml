@@ -17,6 +17,7 @@ on:
       - 'research/model_study.py'
       - 'research/forecast.py'
       - 'research/cycle_indicators.py'
+      - 'research/derivatives.py'
 
 permissions:
   contents: write
@@ -45,6 +46,8 @@ jobs:
           python3 research/model_study.py --self-test
           python3 research/forecast.py --self-test
           python3 research/cycle_indicators.py --self-test
+          python3 research/derivatives.py --self-test
+          node --check docs/dashboard.js
       - name: Collect coverage metadata
         id: collect
         env:
@@ -52,6 +55,8 @@ jobs:
         run: python3 research/collect.py --store
       - name: Generate daily market observations
         run: python3 research/market.py
+      - name: Collect public derivatives positioning
+        run: python3 research/derivatives.py
       - name: Calculate market cycle and sentiment indicators
         run: python3 research/cycle_indicators.py
       - name: Calculate exploratory correlations
@@ -74,6 +79,8 @@ jobs:
           git add docs/data/coverage.json
           if test -f docs/data/market.json; then git add docs/data/market.json; fi
           if test -f docs/data/cycle-indicators.json; then git add docs/data/cycle-indicators.json; fi
+          if test -f docs/data/derivatives.json; then git add docs/data/derivatives.json; fi
+          if test -d docs/data/derivatives-archive; then git add docs/data/derivatives-archive; fi
           if test -f docs/data/liquidity.json; then git add docs/data/liquidity.json; fi
           if test -f docs/data/liquidity-study.json; then git add docs/data/liquidity-study.json; fi
           if test -f docs/data/model-study.json; then git add docs/data/model-study.json; fi
