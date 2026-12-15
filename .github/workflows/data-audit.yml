@@ -11,6 +11,7 @@ on:
       - 'research/collect.py'
       - 'research/correlations.py'
       - 'research/robustness.py'
+      - 'research/market.py'
 
 permissions:
   contents: write
@@ -32,11 +33,14 @@ jobs:
           python3 research/collect.py --self-test
           python3 research/correlations.py --self-test
           python3 research/robustness.py --self-test
+          python3 research/market.py --self-test
       - name: Collect coverage metadata
         id: collect
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python3 research/collect.py --store
+      - name: Generate daily market observations
+        run: python3 research/market.py
       - name: Calculate exploratory correlations
         run: python3 research/correlations.py
       - name: Calculate robustness diagnostics
@@ -47,6 +51,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/coverage.json
+          if test -f docs/data/market.json; then git add docs/data/market.json; fi
           if test -f docs/data/correlations.json; then git add docs/data/correlations.json; fi
           if test -f docs/data/robustness.json; then git add docs/data/robustness.json; fi
           if ! git diff --cached --quiet; then
