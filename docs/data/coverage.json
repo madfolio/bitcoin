@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-15T08:50:30.523140+00:00",
+  "checked_at": "2026-12-15T08:53:29.607834+00:00",
   "fred_start": "2015-01-01",
   "status": "coverage audit only",
   "series": [
@@ -103,9 +103,114 @@
       "availability": "retrospective archive; original release timing not verified"
     },
     {
+      "source": "Coin Metrics API",
+      "series": "PriceUSD",
+      "status": "collected",
+      "first": "2015-01-01",
+      "last": "2026-12-14",
+      "observations": 4366,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 1,
+      "frequency": "daily",
+      "availability": "retrospective API; publication timing not audited",
+      "scope": "2015 onward"
+    },
+    {
+      "source": "Coin Metrics API",
+      "series": "ReferenceRateUSD",
+      "status": "collected",
+      "first": "2026-12-09",
+      "last": "2026-12-14",
+      "observations": 6,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 1,
+      "frequency": "daily",
+      "availability": "retrospective API; publication timing not audited",
+      "scope": "2015 onward"
+    },
+    {
+      "source": "Coin Metrics API",
+      "series": "CapMVRVCur",
+      "status": "collected",
+      "first": "2026-08-17",
+      "last": "2026-12-14",
+      "observations": 120,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 1,
+      "frequency": "daily",
+      "availability": "retrospective API; publication timing not audited",
+      "scope": "recent 120 days"
+    },
+    {
+      "source": "Coin Metrics API",
+      "series": "SplyCur",
+      "status": "collected",
+      "first": "2026-08-17",
+      "last": "2026-12-14",
+      "observations": 120,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 1,
+      "frequency": "daily",
+      "availability": "retrospective API; publication timing not audited",
+      "scope": "recent 120 days"
+    },
+    {
+      "source": "Coin Metrics API",
+      "series": "IssTotNtv",
+      "status": "collected",
+      "first": "2026-08-17",
+      "last": "2026-12-14",
+      "observations": 120,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 1,
+      "frequency": "daily",
+      "availability": "retrospective API; publication timing not audited",
+      "scope": "recent 120 days"
+    },
+    {
+      "source": "Coin Metrics API",
+      "series": "HashRate",
+      "status": "collected",
+      "first": "2026-08-17",
+      "last": "2026-12-14",
+      "observations": 120,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 1,
+      "frequency": "daily",
+      "availability": "retrospective API; publication timing not audited",
+      "scope": "recent 120 days"
+    },
+    {
+      "source": "Coin Metrics API",
+      "series": "BlkCnt",
+      "status": "collected",
+      "first": "2026-08-17",
+      "last": "2026-12-14",
+      "observations": 120,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 1,
+      "frequency": "daily",
+      "availability": "retrospective API; publication timing not audited",
+      "scope": "recent 120 days"
+    },
+    {
       "source": "FRED",
       "series": "M2SL",
-      "status": "stale",
+      "status": "collected",
       "first": "2015-01-01",
       "last": "2026-10-01",
       "observations": 142,
@@ -148,7 +253,10 @@
       "calendar_gaps": null,
       "age_days": 6,
       "frequency": "weekly",
-      "availability": "current revision only; not backtest-ready"
+      "availability": "initial-release dates only; full revision reconstruction pending",
+      "initial_release_observations": 623,
+      "first_vintage": "2015-01-08",
+      "last_vintage": "2026-12-10"
     },
     {
       "source": "FRED",
@@ -162,7 +270,8 @@
       "calendar_gaps": null,
       "age_days": 1,
       "frequency": "business daily",
-      "availability": "current revision only; not backtest-ready"
+      "availability": "current revision only; not backtest-ready",
+      "vintage_audit": "Initial-release request failed"
     },
     {
       "source": "FRED",
@@ -176,7 +285,10 @@
       "calendar_gaps": null,
       "age_days": 4,
       "frequency": "business daily",
-      "availability": "current revision only; not backtest-ready"
+      "availability": "initial-release dates only; full revision reconstruction pending",
+      "initial_release_observations": 1964,
+      "first_vintage": "2019-02-11",
+      "last_vintage": "2026-12-14"
     },
     {
       "source": "FRED",
@@ -190,7 +302,8 @@
       "calendar_gaps": null,
       "age_days": 4,
       "frequency": "business daily",
-      "availability": "current revision only; not backtest-ready"
+      "availability": "current revision only; not backtest-ready",
+      "vintage_audit": "Initial-release request failed"
     },
     {
       "source": "FRED",
@@ -204,7 +317,8 @@
       "calendar_gaps": null,
       "age_days": 1,
       "frequency": "business daily",
-      "availability": "current revision only; not backtest-ready"
+      "availability": "current revision only; not backtest-ready",
+      "vintage_audit": "Initial-release request failed"
     },
     {
       "source": "FRED",
@@ -218,7 +332,23 @@
       "calendar_gaps": null,
       "age_days": 4,
       "frequency": "business daily",
-      "availability": "current revision only; not backtest-ready"
+      "availability": "current revision only; not backtest-ready",
+      "vintage_audit": "Initial-release request failed"
+    },
+    {
+      "source": "FRED",
+      "series": "CBBTCUSD",
+      "status": "collected",
+      "first": "2015-01-08",
+      "last": "2026-12-14",
+      "observations": 4353,
+      "missing_rows": 13,
+      "duplicates": 0,
+      "calendar_gaps": 6,
+      "age_days": 1,
+      "frequency": "daily",
+      "availability": "current revision only; not backtest-ready",
+      "vintage_audit": "Initial-release request failed"
     }
   ]
 }
