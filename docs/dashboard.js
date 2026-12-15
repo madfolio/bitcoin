@@ -36,8 +36,8 @@ function heat(id,data,correlation){const body=byId(id);body.replaceChildren();fo
 function validForecast(f){if(!f||!["validated","baseline"].includes(f.status))return false;const q=[f.q05,f.q25,f.q50,f.q75,f.q95];return q.every((v,i)=>finite(v)&&v>0&&(i===0||v>=q[i-1]));}
 function chart(spot,forecasts){const root=byId("chart");const points=horizons.filter(h=>validForecast(forecasts?.[h])).map(h=>({h,...forecasts[h]}));if(!finite(spot)||spot<=0||points.length===0)return;const ns="http://www.w3.org/2000/svg";const el=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e};const svg=el("svg",{viewBox:"0 0 720 280",role:"img","aria-label":"Forecast median with marginal 50 and 90 percent predictive intervals"});const all=[spot,...points.flatMap(p=>[p.q05,p.q95])];const lo=Math.min(...all)*.9,hi=Math.max(...all)*1.1;const x=h=>85+h/730*600,y=v=>240-(v-lo)/(hi-lo)*215;for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4;svg.append(el("line",{x1:85,x2:685,y1:y(p),y2:y(p),stroke:"#344454"}),el("text",{x:77,y:y(p)+4,"text-anchor":"end",fill:"#a3b2c2","font-size":11},usd(p)));}svg.append(el("circle",{cx:x(0),cy:y(spot),r:4,fill:"#f5ae55"}));const series=[{h:0,q05:spot,q25:spot,q50:spot,q75:spot,q95:spot},...points];for(const [a,b,opacity] of [["q05","q95",.15],["q25","q75",.28]]){const path=series.map(p=>x(p.h)+","+y(p[a])).concat([...series].reverse().map(p=>x(p.h)+","+y(p[b]))).join(" ");svg.append(el("polygon",{points:path,fill:"#7b9ac2",opacity}));}svg.append(el("polyline",{points:series.map(p=>x(p.h)+","+y(p.q50)).join(" "),fill:"none",stroke:"#f5ae55","stroke-width":2.5,"stroke-dasharray":"6 3"}));for(const p of points){svg.append(el("circle",{cx:x(p.h),cy:y(p.q50),r:4,fill:"#f5ae55"}));}for(const h of [0,90,180,365,730])svg.append(el("text",{x:x(h),y:260,"text-anchor":"middle",fill:"#a3b2c2","font-size":11},h===0?"As of":h+"D"));root.replaceChildren(svg);const note=document.createElement("span");note.className="note";note.textContent="Median (amber); 50% and 90% intervals (shading). Interpolation is visual only.";root.append(note);}
 function render(snapshot){const ready=snapshot?.schema_version===1&&snapshot?.status==="published"&&typeof snapshot?.as_of==="string"&&Number.isFinite(Date.parse(snapshot.as_of));const s=ready?snapshot:{};const f=s.forecasts??{},v=s.validation??{};heat("signal-body",s.signals,false);const fb=byId("forecast-body"),vb=byId("validation-body");fb.replaceChildren();vb.replaceChildren();for(const h of horizons){const row=document.createElement("tr"),p=f[h];cell(row,"th",h+" days"+(validForecast(p)&&p.status==="baseline"?" (baseline)":""));for(const key of ["q05","q25","q50","q75","q95"])cell(row,"td",validForecast(p)?usd(p[key]):"—");cell(row,"td",validForecast(p)?pct(p.p_up):"—");fb.append(row);const vr=document.createElement("tr");cell(vr,"th",h+"D");cell(vr,"td",num(v[h]?.r2));cell(vr,"td",pct(v[h]?.coverage90));cell(vr,"td",Number.isInteger(v[h]?.n)&&v[h].n>0?String(v[h].n):"—");vb.append(vr);}if(!ready)return;byId("status").textContent="Published research snapshot · "+s.as_of+" · check timestamp before use";byId("spot").textContent=usd(s.spot_usd);byId("asof").textContent=s.as_of;byId("model").textContent=typeof s.model_version==="string"?s.model_version:"Model version unavailable";if(validForecast(f[90])){byId("median90").textContent=usd(f[90].q50);byId("prob90").textContent=pct(f[90].p_up);}byId("skill90").textContent=num(v[90]?.r2);if(Number.isInteger(s.cycle?.block_height)&&s.cycle.block_height>=0){const height=s.cycle.block_height;const progress=(height%210000)/210000;byId("cycle-live").textContent="As-of block "+height.toLocaleString("en-US")+" · "+(progress*100).toFixed(1)+"% through subsidy cycle.";}chart(s.spot_usd,f);}
-head("signal-head");head("corr-head");render(null);
-loadReport("latest").then(render).catch(()=>{byId("status").textContent="Research snapshot unavailable. No live forecast.";});
+head("signal-head");head("corr-head");heat("signal-body",{},false);
+const validationBody=byId("validation-body");if(validationBody){const row=document.createElement("tr"),td=cell(row,"td","Independent validation pending; see prospective scorecard.");td.colSpan=4;validationBody.append(row);}
 
 function renderCoverage(report){
  if(report?.schema_version!==1||!Array.isArray(report.series))throw Error("Invalid coverage report");
@@ -258,4 +258,48 @@ function drawModelStudy(){
 if(byId("model-study-horizon")){
  for(const id of ["model-study-horizon","model-study-mode"])byId(id).addEventListener("change",drawModelStudy);
  loadReport("model-study").then(r=>{if(r.status!=="experimental"||!r.horizons||!r.labels)throw Error("Invalid model study");modelStudy=r;byId("model-study-date").textContent="Experimental model · "+r.version+" · "+r.retrieved_at;drawModelStudy();}).catch(()=>{byId("model-study-date").textContent="Model evaluation report unavailable.";});
+}
+
+let forecastLog=null;
+const forecastNames={drift:"Price drift",structural_shrunk:"Structural ridge",combined_shrunk:"Combined ridge",mean:"Discovery mean",zero:"Unchanged"};
+function renderForecast(r){
+ if(r?.schema_version!==1||r.status!=="experimental"||!Array.isArray(r.latest_batches)||!Array.isArray(r.entries))throw Error("Invalid forecast ledger");
+ forecastLog=r;const batches=r.latest_batches.filter(b=>Array.isArray(b.forecasts));
+ if(!batches.length)return;
+ const ref=batches[0],same=batches.filter(b=>b.price_date===ref.price_date&&b.price_usd===ref.price_usd);
+ byId("forecast-time").textContent="Issued "+ref.issued_on;
+ byId("forecast-reference").textContent="Reference price "+ref.price_date+": "+ref.price_usd.toLocaleString("en-US",{style:"currency",currency:"USD"})+" · experimental forecasts · target dates measured from reference price.";
+ const rows=new Map();
+ for(const b of same)for(const f of b.forecasts){const row=rows.get(f.horizon_days)??{target_date:f.target_date,predictions:{}};Object.assign(row.predictions,f.predictions);rows.set(f.horizon_days,row);}
+ const body=byId("prospective-body");body.replaceChildren();
+ for(const h of horizons){const r=rows.get(h),tr=document.createElement("tr");cell(tr,"th",h+"D");cell(tr,"td",r?.target_date??"—");for(const k of Object.keys(forecastNames))cell(tr,"td",usd(r?.predictions?.[k]));body.append(tr);}
+ const ns="http://www.w3.org/2000/svg",e=(tag,attrs,label)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(label!==undefined)el.textContent=label;return el;};
+ const lines=Object.keys(forecastNames).filter(k=>k!=="zero").map((k,i)=>({k,color:["#d98c62","#7fbcdf","#75c9a6","#b5a1d5"][i],pts:[{h:0,p:ref.price_usd},...horizons.filter(h=>finite(rows.get(h)?.predictions?.[k])).map(h=>({h,p:rows.get(h).predictions[k]}))]})).filter(l=>l.pts.length>1);
+ const vals=[ref.price_usd,...lines.flatMap(l=>l.pts.map(p=>p.p))],lo=Math.min(...vals),hi=Math.max(...vals),pad=Math.max((hi-lo)*.08,ref.price_usd*.02);
+ const x=h=>85+h/730*630,y=p=>240-(p-lo+pad)/(hi-lo+2*pad)*210;
+ const svg=e("svg",{viewBox:"0 0 760 300",role:"img","aria-label":"Experimental Bitcoin point forecasts by horizon"});
+ for(let i=0;i<=4;i++){const p=lo-pad+(hi-lo+2*pad)*i/4;svg.append(e("line",{x1:85,x2:715,y1:y(p),y2:y(p),stroke:"#344454"}),e("text",{x:78,y:y(p)+4,"text-anchor":"end",fill:"#a3b2c2","font-size":11},usd(p)));}
+ svg.append(e("line",{x1:85,x2:715,y1:y(ref.price_usd),y2:y(ref.price_usd),stroke:"#a3b2c2","stroke-dasharray":"5 4"}));
+ for(const l of lines){svg.append(e("polyline",{points:l.pts.map(p=>x(p.h)+","+y(p.p)).join(" "),fill:"none",stroke:l.color,"stroke-width":2.2,"stroke-dasharray":"5 3"}));for(const p of l.pts.slice(1)){const dot=e("circle",{cx:x(p.h),cy:y(p.p),r:3.5,fill:l.color});dot.append(e("title",{},forecastNames[l.k]+" · "+p.h+"D · "+usd(p.p)));svg.append(dot);}}
+ for(const h of [0,90,180,365,730])svg.append(e("text",{x:x(h),y:265,"text-anchor":"middle","font-size":11,fill:"#a3b2c2"},h?h+"D":"Reference"));
+ const root=byId("prospective-chart");root.replaceChildren(svg);
+ const legend=document.createElement("div");legend.className="legend";for(const l of lines){const t=document.createElement("span");t.style.color=l.color;t.textContent=forecastNames[l.k];legend.append(t);}const base=document.createElement("span");base.textContent="Dashed grey: unchanged";legend.append(base);root.append(legend);
+ const sb=byId("forecast-score-body");sb.replaceChildren();
+ if(!(r.scores??[]).length){const tr=document.createElement("tr"),td=cell(tr,"td","No target dates have settled yet.");td.colSpan=6;sb.append(tr);}
+ for(const q of r.scores??[]){const tr=document.createElement("tr");cell(tr,"th",q.model_version+" / "+(forecastNames[q.model]??q.model));cell(tr,"td",q.horizon_days+"D");cell(tr,"td",q.n);cell(tr,"td",num(q.mape)+"%");cell(tr,"td",pct(q.direction_accuracy));cell(tr,"td",pct(q.beat_unchanged_rate));sb.append(tr);}
+ drawArchive();
+}
+function drawArchive(){
+ if(!forecastLog)return;
+ const h=byId("archive-horizon").value,state=byId("archive-state").value;
+ const rows=forecastLog.entries.filter(r=>(h==="all"||String(r.horizon_days)===h)&&(state==="all"||r.status===state));
+ const body=byId("forecast-archive-body");body.replaceChildren();
+ byId("archive-info").textContent=rows.length+" matching predictions · showing latest "+Math.min(200,rows.length)+" · original dated records preserved on GitHub.";
+ for(const r of rows.slice(0,200)){const tr=document.createElement("tr");cell(tr,"th",r.issued_on);cell(tr,"td",forecastNames[r.model]??r.model);cell(tr,"td",r.horizon_days+"D");cell(tr,"td",r.target_date);cell(tr,"td",usd(r.predicted_usd));cell(tr,"td",usd(r.actual_usd));cell(tr,"td",finite(r.absolute_pct_error)?num(r.absolute_pct_error)+"%":"—");cell(tr,"td",r.status);body.append(tr);}
+}
+if(byId("archive-horizon")){
+ for(const id of ["archive-horizon","archive-state"])byId(id).addEventListener("change",drawArchive);
+ const initial=byId("initial-forecast-batch");
+ if(initial){try{const b=JSON.parse(initial.textContent);renderForecast({schema_version:1,status:"experimental",latest_batches:[b],scores:[],entries:b.forecasts.flatMap(f=>Object.entries(f.predictions).map(([model,p])=>({issued_on:b.issued_on,model,horizon_days:f.horizon_days,target_date:f.target_date,predicted_usd:p,actual_usd:null,status:"pending"})))});}catch(err){console.warn("Forecast fallback",err);}}
+ loadReport("forecast-log").then(renderForecast).catch(()=>{if(!forecastLog)byId("forecast-time").textContent="Forecast ledger unavailable";});
 }
