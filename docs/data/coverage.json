@@ -1,6 +1,162 @@
 {
   "schema_version": 1,
-  "checked_at": null,
-  "status": "not yet collected",
-  "series": []
+  "checked_at": "2026-12-15T08:45:18.682557+00:00",
+  "fred_start": "2015-01-01",
+  "status": "coverage audit only",
+  "series": [
+    {
+      "source": "Coin Metrics",
+      "series": "PriceUSD",
+      "status": "stale",
+      "first": "2010-07-18",
+      "last": "2026-05-23",
+      "observations": 5789,
+      "missing_rows": 562,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 206,
+      "frequency": "daily",
+      "availability": "retrospective archive; original release timing not verified"
+    },
+    {
+      "source": "Coin Metrics",
+      "series": "ReferenceRateUSD",
+      "status": "stale",
+      "first": "2026-05-18",
+      "last": "2026-05-24",
+      "observations": 7,
+      "missing_rows": 6344,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 205,
+      "frequency": "daily",
+      "availability": "retrospective archive; original release timing not verified"
+    },
+    {
+      "source": "Coin Metrics",
+      "series": "CapMVRVCur",
+      "status": "stale",
+      "first": "2010-07-18",
+      "last": "2026-05-23",
+      "observations": 5789,
+      "missing_rows": 562,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 206,
+      "frequency": "daily",
+      "availability": "retrospective archive; original release timing not verified"
+    },
+    {
+      "source": "Coin Metrics",
+      "series": "SplyCur",
+      "status": "stale",
+      "first": "2009-01-03",
+      "last": "2026-05-23",
+      "observations": 6350,
+      "missing_rows": 1,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 206,
+      "frequency": "daily",
+      "availability": "retrospective archive; original release timing not verified"
+    },
+    {
+      "source": "Coin Metrics",
+      "series": "IssTotNtv",
+      "status": "stale",
+      "first": "2009-01-09",
+      "last": "2026-05-23",
+      "observations": 6344,
+      "missing_rows": 7,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 206,
+      "frequency": "daily",
+      "availability": "retrospective archive; original release timing not verified"
+    },
+    {
+      "source": "Coin Metrics",
+      "series": "HashRate",
+      "status": "stale",
+      "first": "2009-01-09",
+      "last": "2026-05-23",
+      "observations": 6344,
+      "missing_rows": 7,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 206,
+      "frequency": "daily",
+      "availability": "retrospective archive; original release timing not verified"
+    },
+    {
+      "source": "Coin Metrics",
+      "series": "BlkCnt",
+      "status": "stale",
+      "first": "2009-01-03",
+      "last": "2026-05-23",
+      "observations": 6350,
+      "missing_rows": 1,
+      "duplicates": 0,
+      "calendar_gaps": 0,
+      "age_days": 206,
+      "frequency": "daily",
+      "availability": "retrospective archive; original release timing not verified"
+    },
+    {
+      "source": "FRED",
+      "series": "M2SL",
+      "frequency": "monthly",
+      "status": "unavailable",
+      "reason": "HTTP 400"
+    },
+    {
+      "source": "FRED",
+      "series": "WALCL",
+      "frequency": "weekly",
+      "status": "unavailable",
+      "reason": "HTTP 400"
+    },
+    {
+      "source": "FRED",
+      "series": "WDTGAL",
+      "frequency": "weekly",
+      "status": "unavailable",
+      "reason": "HTTP 400"
+    },
+    {
+      "source": "FRED",
+      "series": "RRPONTSYD",
+      "frequency": "business daily",
+      "status": "unavailable",
+      "reason": "HTTP 400"
+    },
+    {
+      "source": "FRED",
+      "series": "DTWEXBGS",
+      "frequency": "business daily",
+      "status": "unavailable",
+      "reason": "HTTP 400"
+    },
+    {
+      "source": "FRED",
+      "series": "DFII10",
+      "frequency": "business daily",
+      "status": "unavailable",
+      "reason": "HTTP 400"
+    },
+    {
+      "source": "FRED",
+      "series": "NASDAQ100",
+      "frequency": "business daily",
+      "status": "unavailable",
+      "reason": "HTTP 400"
+    },
+    {
+      "source": "FRED",
+      "series": "VIXCLS",
+      "frequency": "business daily",
+      "status": "unavailable",
+      "reason": "HTTP 400"
+    }
+  ]
 }
