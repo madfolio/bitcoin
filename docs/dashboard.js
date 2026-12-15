@@ -332,3 +332,37 @@ if(byId("signal-model")){
   drawSignals();
  }).catch(()=>{byId("signal-time").textContent="Attribution unavailable";byId("signal-detail").textContent="No verified model contributions available. Historical correlations are shown separately.";});
 }
+
+function renderRegime(m){
+ const root=byId("regime-body");if(!root||!m)return;
+ const p=m.daily??[],last=p[p.length-1],price=m.price_usd;
+ const complete=p.length>=200&&last?.date===m.price_date&&p.every((r,i)=>finite(r.usd)&&r.usd>0&&(!i||Date.parse(r.date)-Date.parse(p[i-1].date)===86400000));
+ const avg=n=>complete?p.slice(-n).reduce((a,r)=>a+r.usd,0)/n:null;
+ const a=avg(50),b=avg(200),rel=(x,y)=>finite(x)&&finite(y)&&y>0?100*(x/y-1):null;
+ const trend=[["Price vs 200-day SMA",rel(price,b),finite(b)?"200-day SMA "+usd(b):"Requires consecutive daily prices"],["50-day vs 200-day SMA",rel(a,b),finite(a)?"50-day SMA "+usd(a):"Requires consecutive daily prices"],["90-day price return",m.returns_pct?.[90],"Exact 90-calendar-day return"]];
+ const vote=v=>!finite(v)?"Unavailable":v>0?"Bullish":v<0?"Bearish":"Neutral";
+ const bull=trend.filter(r=>vote(r[1])==="Bullish").length,bear=trend.filter(r=>vote(r[1])==="Bearish").length,n=trend.filter(r=>finite(r[1])).length;
+ const state=n<3?"Insufficient data":bull>=2?"Bullish":bear>=2?"Bearish":"Mixed";
+ const title=byId("regime-state");title.textContent=state;title.style.color=state==="Bullish"?"#75c9a6":state==="Bearish"?"#ef8890":"";
+ byId("regime-votes").textContent=bull+" bullish · "+bear+" bearish · "+n+"/3 available";
+ byId("regime-date").textContent="Daily observation "+m.price_date;
+ let rsi=null,drawdown=null;
+ if(complete&&p.length>=15){
+  let gain=0,loss=0;for(let i=1;i<=14;i++){const d=p[i].usd-p[i-1].usd;gain+=Math.max(0,d)/14;loss+=Math.max(0,-d)/14;}
+  for(let i=15;i<p.length;i++){const d=p[i].usd-p[i-1].usd;gain=(13*gain+Math.max(0,d))/14;loss=(13*loss+Math.max(0,-d))/14;}
+  rsi=loss===0?(gain===0?50:100):100-100/(1+gain/loss);
+  if(p.length>=365)drawdown=rel(price,Math.max(...p.slice(-365).map(r=>r.usd)));
+ }
+ const mv=m.indicators?.find(i=>i.series==="CapMVRVCur");
+ const rows=trend.map(([label,v,detail])=>[label,vote(v),finite(v)?v.toFixed(2)+"%":"—",detail]);
+ rows.push(["14-day RSI",!finite(rsi)?"Unavailable":rsi<30?"Oversold":rsi>70?"Overbought":"Neutral",finite(rsi)?rsi.toFixed(2):"—","Wilder smoothing; not a trend vote"]);
+ rows.push(["365-day high drawdown",!finite(drawdown)?"Unavailable":drawdown<=-40?"Deep drawdown":drawdown<=-20?"Drawdown":"Within 20% of high",finite(drawdown)?drawdown.toFixed(2)+"%":"—","Relative to highest daily reference price in last 365 observations"]);
+ rows.push(["MVRV valuation",!finite(mv?.value)?"Unavailable":mv.value<1?"Below realised value":mv.value>1?"Above realised value":"At realised value",finite(mv?.value)?mv.value.toFixed(3)+"×":"—",mv?.date??"No observation"]);
+ root.replaceChildren();
+ for(const [label,signal,value,detail] of rows){const tr=document.createElement("tr");cell(tr,"th",label);cell(tr,"td",value);cell(tr,"td",signal,signal==="Bullish"?"positive":signal==="Bearish"?"negative":signal==="Unavailable"?"missing":"");cell(tr,"td",detail);root.append(tr);}
+}
+if(byId("regime-body")){
+ const initial=byId("initial-market");if(initial){try{renderRegime(JSON.parse(initial.textContent));}catch(err){console.warn("Regime fallback",err);}}
+ loadReport("market").then(renderRegime).catch(()=>{if(!initial)byId("regime-date").textContent="Market report unavailable";});
+ loadReport("liquidity").then(r=>{const v=r.latest?.constant_fx_yoy;byId("regime-liquidity").textContent=finite(v)?(v>0?"+":"")+v.toFixed(2)+"% · "+(v>0?"Expanding":v<0?"Contracting":"Unchanged")+" · "+r.month.slice(0,7):"Unavailable";}).catch(()=>{});
+}
