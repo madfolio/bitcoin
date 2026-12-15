@@ -1,0 +1,8 @@
+/research-data/
+/data/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
