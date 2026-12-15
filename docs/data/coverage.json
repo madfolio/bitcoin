@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-15T08:57:41.707598+00:00",
+  "checked_at": "2026-12-15T08:59:49.216823+00:00",
   "fred_start": "2015-01-01",
   "status": "coverage audit only",
   "series": [
@@ -351,5 +351,5 @@
       "vintage_audit": "Initial-release request failed"
     }
   ],
-  "local_snapshot_sha256": "f519d4537eed9e37397c44f7c1745fdb3ac9865688cc4ee9e9a179fd895f63f3"
+  "local_snapshot_sha256": "9f6882df3dd5310fd75c1b2b93ef8f94a61756f5a8311b7c567a3e2c9aafbf5d"
 }
