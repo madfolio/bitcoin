@@ -14,6 +14,7 @@ on:
       - 'research/market.py'
       - 'research/liquidity.py'
       - 'research/liquidity_study.py'
+      - 'research/model_study.py'
 
 permissions:
   contents: write
@@ -38,6 +39,7 @@ jobs:
           python3 research/market.py --self-test
           python3 research/liquidity.py --self-test
           python3 research/liquidity_study.py --self-test
+          python3 research/model_study.py --self-test
       - name: Collect coverage metadata
         id: collect
         env:
@@ -53,6 +55,8 @@ jobs:
         run: python3 research/liquidity.py
       - name: Compare liquidity with Bitcoin returns
         run: python3 research/liquidity_study.py
+      - name: Evaluate experimental ridge models
+        run: python3 research/model_study.py
       - name: Publish metadata and aggregate correlations
         if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
         run: |
@@ -62,6 +66,7 @@ jobs:
           if test -f docs/data/market.json; then git add docs/data/market.json; fi
           if test -f docs/data/liquidity.json; then git add docs/data/liquidity.json; fi
           if test -f docs/data/liquidity-study.json; then git add docs/data/liquidity-study.json; fi
+          if test -f docs/data/model-study.json; then git add docs/data/model-study.json; fi
           if test -f docs/data/correlations.json; then git add docs/data/correlations.json; fi
           if test -f docs/data/robustness.json; then git add docs/data/robustness.json; fi
           if ! git diff --cached --quiet; then
