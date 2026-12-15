@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-15T08:45:18.682557+00:00",
+  "checked_at": "2026-12-15T08:47:38.671867+00:00",
   "fred_start": "2015-01-01",
   "status": "coverage audit only",
   "series": [
@@ -105,58 +105,120 @@
     {
       "source": "FRED",
       "series": "M2SL",
+      "status": "stale",
+      "first": "2015-01-01",
+      "last": "2026-10-01",
+      "observations": 142,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": null,
+      "age_days": 75,
       "frequency": "monthly",
-      "status": "unavailable",
-      "reason": "HTTP 400"
+      "availability": "initial-release dates only; full revision reconstruction pending",
+      "initial_release_observations": 142,
+      "first_vintage": "2015-02-12",
+      "last_vintage": "2026-11-24"
     },
     {
       "source": "FRED",
       "series": "WALCL",
+      "status": "collected",
+      "first": "2015-01-07",
+      "last": "2026-12-09",
+      "observations": 623,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": null,
+      "age_days": 6,
       "frequency": "weekly",
-      "status": "unavailable",
-      "reason": "HTTP 400"
+      "availability": "initial-release dates only; full revision reconstruction pending",
+      "initial_release_observations": 623,
+      "first_vintage": "2015-01-08",
+      "last_vintage": "2026-12-10"
     },
     {
       "source": "FRED",
       "series": "WDTGAL",
+      "status": "collected",
+      "first": "2015-01-07",
+      "last": "2026-12-09",
+      "observations": 623,
+      "missing_rows": 0,
+      "duplicates": 0,
+      "calendar_gaps": null,
+      "age_days": 6,
       "frequency": "weekly",
-      "status": "unavailable",
-      "reason": "HTTP 400"
+      "availability": "current revision only; not backtest-ready"
     },
     {
       "source": "FRED",
       "series": "RRPONTSYD",
+      "status": "collected",
+      "first": "2015-01-02",
+      "last": "2026-12-14",
+      "observations": 2978,
+      "missing_rows": 140,
+      "duplicates": 0,
+      "calendar_gaps": null,
+      "age_days": 1,
       "frequency": "business daily",
-      "status": "unavailable",
-      "reason": "HTTP 400"
+      "availability": "current revision only; not backtest-ready"
     },
     {
       "source": "FRED",
       "series": "DTWEXBGS",
+      "status": "collected",
+      "first": "2015-01-02",
+      "last": "2026-12-11",
+      "observations": 2978,
+      "missing_rows": 139,
+      "duplicates": 0,
+      "calendar_gaps": null,
+      "age_days": 4,
       "frequency": "business daily",
-      "status": "unavailable",
-      "reason": "HTTP 400"
+      "availability": "current revision only; not backtest-ready"
     },
     {
       "source": "FRED",
       "series": "DFII10",
+      "status": "collected",
+      "first": "2015-01-02",
+      "last": "2026-12-11",
+      "observations": 2987,
+      "missing_rows": 130,
+      "duplicates": 0,
+      "calendar_gaps": null,
+      "age_days": 4,
       "frequency": "business daily",
-      "status": "unavailable",
-      "reason": "HTTP 400"
+      "availability": "current revision only; not backtest-ready"
     },
     {
       "source": "FRED",
       "series": "NASDAQ100",
+      "status": "collected",
+      "first": "2015-01-02",
+      "last": "2026-12-14",
+      "observations": 3006,
+      "missing_rows": 110,
+      "duplicates": 0,
+      "calendar_gaps": null,
+      "age_days": 1,
       "frequency": "business daily",
-      "status": "unavailable",
-      "reason": "HTTP 400"
+      "availability": "current revision only; not backtest-ready"
     },
     {
       "source": "FRED",
       "series": "VIXCLS",
+      "status": "collected",
+      "first": "2015-01-02",
+      "last": "2026-12-11",
+      "observations": 3038,
+      "missing_rows": 79,
+      "duplicates": 0,
+      "calendar_gaps": null,
+      "age_days": 4,
       "frequency": "business daily",
-      "status": "unavailable",
-      "reason": "HTTP 400"
+      "availability": "current revision only; not backtest-ready"
     }
   ]
 }
