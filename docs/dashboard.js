@@ -13,7 +13,7 @@ function validForecast(f){if(!f||!["validated","baseline"].includes(f.status))re
 function chart(spot,forecasts){const root=byId("chart");const points=horizons.filter(h=>validForecast(forecasts?.[h])).map(h=>({h,...forecasts[h]}));if(!finite(spot)||spot<=0||points.length===0)return;const ns="http://www.w3.org/2000/svg";const el=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e};const svg=el("svg",{viewBox:"0 0 720 280",role:"img","aria-label":"Forecast median with marginal 50 and 90 percent predictive intervals"});const all=[spot,...points.flatMap(p=>[p.q05,p.q95])];const lo=Math.min(...all)*.9,hi=Math.max(...all)*1.1;const x=h=>85+h/730*600,y=v=>240-(v-lo)/(hi-lo)*215;for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4;svg.append(el("line",{x1:85,x2:685,y1:y(p),y2:y(p),stroke:"#344454"}),el("text",{x:77,y:y(p)+4,"text-anchor":"end",fill:"#a3b2c2","font-size":11},usd(p)));}svg.append(el("circle",{cx:x(0),cy:y(spot),r:4,fill:"#f5ae55"}));const series=[{h:0,q05:spot,q25:spot,q50:spot,q75:spot,q95:spot},...points];for(const [a,b,opacity] of [["q05","q95",.15],["q25","q75",.28]]){const path=series.map(p=>x(p.h)+","+y(p[a])).concat([...series].reverse().map(p=>x(p.h)+","+y(p[b]))).join(" ");svg.append(el("polygon",{points:path,fill:"#7b9ac2",opacity}));}svg.append(el("polyline",{points:series.map(p=>x(p.h)+","+y(p.q50)).join(" "),fill:"none",stroke:"#f5ae55","stroke-width":2.5,"stroke-dasharray":"6 3"}));for(const p of points){svg.append(el("circle",{cx:x(p.h),cy:y(p.q50),r:4,fill:"#f5ae55"}));}for(const h of [0,90,180,365,730])svg.append(el("text",{x:x(h),y:260,"text-anchor":"middle",fill:"#a3b2c2","font-size":11},h===0?"As of":h+"D"));root.replaceChildren(svg);const note=document.createElement("span");note.className="note";note.textContent="Median (amber); 50% and 90% intervals (shading). Interpolation is visual only.";root.append(note);}
 function render(snapshot){const ready=snapshot?.schema_version===1&&snapshot?.status==="published"&&typeof snapshot?.as_of==="string"&&Number.isFinite(Date.parse(snapshot.as_of));const s=ready?snapshot:{};const f=s.forecasts??{},v=s.validation??{};heat("signal-body",s.signals,false);const fb=byId("forecast-body"),vb=byId("validation-body");fb.replaceChildren();vb.replaceChildren();for(const h of horizons){const row=document.createElement("tr"),p=f[h];cell(row,"th",h+" days"+(validForecast(p)&&p.status==="baseline"?" (baseline)":""));for(const key of ["q05","q25","q50","q75","q95"])cell(row,"td",validForecast(p)?usd(p[key]):"—");cell(row,"td",validForecast(p)?pct(p.p_up):"—");fb.append(row);const vr=document.createElement("tr");cell(vr,"th",h+"D");cell(vr,"td",num(v[h]?.r2));cell(vr,"td",pct(v[h]?.coverage90));cell(vr,"td",Number.isInteger(v[h]?.n)&&v[h].n>0?String(v[h].n):"—");vb.append(vr);}if(!ready)return;byId("status").textContent="Published research snapshot · "+s.as_of+" · check timestamp before use";byId("spot").textContent=usd(s.spot_usd);byId("asof").textContent=s.as_of;byId("model").textContent=typeof s.model_version==="string"?s.model_version:"Model version unavailable";if(validForecast(f[90])){byId("median90").textContent=usd(f[90].q50);byId("prob90").textContent=pct(f[90].p_up);}byId("skill90").textContent=num(v[90]?.r2);if(Number.isInteger(s.cycle?.block_height)&&s.cycle.block_height>=0){const height=s.cycle.block_height;const progress=(height%210000)/210000;byId("cycle-live").textContent="As-of block "+height.toLocaleString("en-US")+" · "+(progress*100).toFixed(1)+"% through subsidy cycle.";}chart(s.spot_usd,f);}
 head("signal-head");head("corr-head");render(null);
-fetch("data/latest.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("snapshot unavailable");return r.json()}).then(render).catch(()=>{byId("status").textContent="Research snapshot unavailable. No live forecast.";});
+fetch(location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/latest.json":"data/latest.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("snapshot unavailable");return r.json()}).then(render).catch(()=>{byId("status").textContent="Research snapshot unavailable. No live forecast.";});
 
 function renderCoverage(report){
  if(report?.schema_version!==1||!Array.isArray(report.series))throw Error("Invalid coverage report");
@@ -115,3 +115,39 @@ fetch(robustURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Unavailable")
  if(r.schema_version!==1||r.status!=="exploratory"||!Array.isArray(r.rows))throw Error("Invalid report");
  robustReport=r;byId("robust-time").textContent="Calculated "+r.as_of+" · "+r.available_tests+"/"+r.planned_tests+" zero-lag tests available";renderRobust();
 }).catch(()=>{byId("robust-time").textContent="Robustness report unavailable";});
+
+let marketReport=null;
+function drawMarket(){
+ if(!marketReport)return;
+ const root=byId("market-chart"),range=byId("market-range").value;
+ const cut=Date.parse(marketReport.price_date)-(Number(range)||0)*86400000;
+ const pts=(range==="all"?marketReport.monthly:marketReport.daily.filter(p=>Date.parse(p.date)>=cut)).filter(p=>finite(p.usd)&&p.usd>0&&Number.isFinite(Date.parse(p.date)));
+ if(pts.length<2){root.textContent="Insufficient price history.";return;}
+ const ns="http://www.w3.org/2000/svg";
+ const e=(tag,attrs,label)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(label!==undefined)n.textContent=label;return n;};
+ const svg=e("svg",{viewBox:"0 0 760 300",role:"img","aria-label":"Historical Bitcoin USD reference prices, "+(range==="all"?"monthly sampled, logarithmic scale":"daily, linear scale")});
+ const log=range==="all",transform=v=>log?Math.log(v):v;
+ const values=pts.map(p=>transform(p.usd)),lo=Math.min(...values),hi=Math.max(...values),span=Math.max(hi-lo,log ? 0.01 : 1);
+ const min=lo-span*.08,max=hi+span*.08;
+ const t0=Date.parse(pts[0].date),t1=Date.parse(pts[pts.length-1].date),x=p=>80+(Date.parse(p.date)-t0)/(t1-t0)*650,y=v=>250-(transform(v)-min)/(max-min)*220;
+ for(let i=0;i<=4;i++){const v=min+(max-min)*i/4,p=log?Math.exp(v):v;svg.append(e("line",{x1:80,x2:730,y1:y(p),y2:y(p),stroke:"#344454"}),e("text",{x:74,y:y(p)+4,"text-anchor":"end","font-size":11,fill:"#a3b2c2"},usd(p)));}
+ svg.append(e("polyline",{points:pts.map(p=>x(p)+","+y(p.usd)).join(" "),stroke:"#f5ae55","stroke-width":2.3,fill:"none","stroke-linejoin":"round"}));
+ for(let i=0;i<=4;i++){const p=pts[Math.round((pts.length-1)*i/4)];svg.append(e("text",{x:x(p),y:273,"text-anchor":i===0?"start":i===4?"end":"middle",fill:"#a3b2c2","font-size":11},p.date.slice(0,7)+(range==="90"?p.date.slice(7):"")));}
+ const p=pts[pts.length-1];svg.append(e("circle",{cx:x(p),cy:y(p.usd),r:4,fill:"#f5ae55"}));
+ root.replaceChildren(svg);const note=document.createElement("span");note.className="note";note.textContent=log?"Monthly samples (latest observation each month), logarithmic scale.":"Daily observations, linear scale. Hover over the chart for the latest observation.";root.append(note);svg.append(e("title",{},p.date+" · "+usd(p.usd)));
+}
+function renderMarket(m){
+ if(m.schema_version!==1||m.status!=="observations"||!finite(m.price_usd)||m.price_usd<=0||!Array.isArray(m.daily)||!Array.isArray(m.monthly)||!Array.isArray(m.indicators)||!Number.isFinite(Date.parse(m.price_date)))throw Error("Invalid market report");
+ marketReport=m;
+ const age=(Date.now()-Date.parse(m.price_date))/86400000;
+ byId("spot").textContent=usd(m.price_usd);byId("asof").textContent=m.price_date+(age>4?" · stale":"");
+ for(const h of [7,30,90]){const v=m.returns_pct?.[h],n=byId("ret"+h);n.textContent=finite(v)?(v>0?"+":"")+v.toFixed(1)+"%":"—";n.style.color=finite(v)?v>0?"#75c9a6":v<0?"#ef8890":"":"";}
+ byId("market-date").textContent=m.price_source+" · observed "+m.price_date+" · retrieved "+m.retrieved_at+(age>4?" · STALE":"");
+ const body=byId("market-indicators");body.replaceChildren();
+ for(const r of m.indicators){const tr=document.createElement("tr");cell(tr,"th",r.label);cell(tr,"td",finite(r.value)?r.value.toLocaleString("en-US",{maximumFractionDigits:3})+" "+r.unit:"—");cell(tr,"td",r.date??"—");cell(tr,"td",r.source+" / "+r.series);body.append(tr);}
+ if(Number.isInteger(m.cycle?.elapsed_days))byId("cycle-live").textContent=m.cycle.elapsed_days.toLocaleString("en-US")+" calendar days since "+m.cycle.last_halving+" (as of "+m.price_date+"). Block-height progress not measured.";
+ drawMarket();
+}
+const marketURL=location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/market.json":"data/market.json";
+byId("market-range").addEventListener("change",drawMarket);
+fetch(marketURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Market snapshot unavailable");return r.json()}).then(renderMarket).catch(()=>{byId("market-date").textContent="Daily market snapshot unavailable; no substitute prices shown.";});
