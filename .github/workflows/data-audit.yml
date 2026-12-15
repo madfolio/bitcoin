@@ -72,6 +72,7 @@ jobs:
           if test -f docs/data/liquidity-study.json; then git add docs/data/liquidity-study.json; fi
           if test -f docs/data/model-study.json; then git add docs/data/model-study.json; fi
           if test -f docs/data/forecast-log.json; then git add docs/data/forecast-log.json; fi
+          if test -f docs/data/signals.json; then git add docs/data/signals.json; fi
           git add docs/data/forecast-archive
           if test -f docs/data/correlations.json; then git add docs/data/correlations.json; fi
           if test -f docs/data/robustness.json; then git add docs/data/robustness.json; fi
