@@ -14,3 +14,29 @@ function chart(spot,forecasts){const root=byId("chart");const points=horizons.fi
 function render(snapshot){const ready=snapshot?.schema_version===1&&snapshot?.status==="published"&&typeof snapshot?.as_of==="string"&&Number.isFinite(Date.parse(snapshot.as_of));const s=ready?snapshot:{};const f=s.forecasts??{},v=s.validation??{};heat("signal-body",s.signals,false);heat("corr-body",s.correlations,true);const fb=byId("forecast-body"),vb=byId("validation-body");fb.replaceChildren();vb.replaceChildren();for(const h of horizons){const row=document.createElement("tr"),p=f[h];cell(row,"th",h+" days"+(validForecast(p)&&p.status==="baseline"?" (baseline)":""));for(const key of ["q05","q25","q50","q75","q95"])cell(row,"td",validForecast(p)?usd(p[key]):"—");cell(row,"td",validForecast(p)?pct(p.p_up):"—");fb.append(row);const vr=document.createElement("tr");cell(vr,"th",h+"D");cell(vr,"td",num(v[h]?.r2));cell(vr,"td",pct(v[h]?.coverage90));cell(vr,"td",Number.isInteger(v[h]?.n)&&v[h].n>0?String(v[h].n):"—");vb.append(vr);}if(!ready)return;byId("status").textContent="Published research snapshot · "+s.as_of+" · check timestamp before use";byId("spot").textContent=usd(s.spot_usd);byId("asof").textContent=s.as_of;byId("model").textContent=typeof s.model_version==="string"?s.model_version:"Model version unavailable";if(validForecast(f[90])){byId("median90").textContent=usd(f[90].q50);byId("prob90").textContent=pct(f[90].p_up);}byId("skill90").textContent=num(v[90]?.r2);if(Number.isInteger(s.cycle?.block_height)&&s.cycle.block_height>=0){const height=s.cycle.block_height;const progress=(height%210000)/210000;byId("cycle-live").textContent="As-of block "+height.toLocaleString("en-US")+" · "+(progress*100).toFixed(1)+"% through subsidy cycle.";}chart(s.spot_usd,f);}
 head("signal-head");head("corr-head");render(null);
 fetch("data/latest.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("snapshot unavailable");return r.json()}).then(render).catch(()=>{byId("status").textContent="Research snapshot unavailable. No live forecast.";});
+
+function renderCoverage(report){
+ if(report?.schema_version!==1||!Array.isArray(report.series))throw Error("Invalid coverage report");
+ if(!report.checked_at)return;
+ const stamp=Date.parse(report.checked_at);
+ if(!Number.isFinite(stamp))throw Error("Invalid report timestamp");
+ const age=(Date.now()-stamp)/86400000;
+ byId("coverage-time").textContent="Checked "+report.checked_at+(age>2?" · stale report":"");
+ const body=byId("coverage-body");body.replaceChildren();
+ for(const r of report.series){
+   const row=document.createElement("tr");
+   cell(row,"th",String(r.source)+" / "+String(r.series));
+   cell(row,"td",String(r.frequency??"—"));
+   cell(row,"td",String(r.first??"—"));
+   cell(row,"td",String(r.last??"—"));
+   cell(row,"td",Number.isInteger(r.observations)?r.observations.toLocaleString("en-US"):"—");
+   const state=cell(row,"td",String(r.status??"unknown"),r.status==="collected"?"positive":r.status==="unavailable"||r.status==="stale"?"negative":"missing");
+   state.title=[r.reason,r.duplicates!==undefined?"Duplicates: "+r.duplicates:null,r.missing_rows!==undefined?"Missing rows: "+r.missing_rows:null,r.calendar_gaps!==null&&r.calendar_gaps!==undefined?"Calendar gaps: "+r.calendar_gaps:null].filter(Boolean).join(" | ");
+   cell(row,"td",r.initial_release_observations!==undefined?r.initial_release_observations+" initial releases":r.vintage_audit??r.availability??"Not audited");
+   body.append(row);
+ }
+ if(!report.series.length){const row=document.createElement("tr");const td=cell(row,"td","No source coverage yet.");td.colSpan=7;body.append(row);}
+}
+// Actions token commits do not trigger branch-based Pages builds; read the current public metadata directly.
+const coverageURL=location.hostname==="madfolio.github.io"?"https://raw.githubusercontent.com/madfolio/bitcoin/main/docs/data/coverage.json":"data/coverage.json";
+fetch(coverageURL,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Coverage unavailable");return r.json()}).then(renderCoverage).catch(()=>{byId("coverage-time").textContent="Coverage report unavailable";});
