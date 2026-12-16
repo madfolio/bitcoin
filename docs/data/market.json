@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "status": "observations",
-  "retrieved_at": "2026-12-15T11:38:41.202310+00:00",
-  "price_date": "2026-12-14",
-  "price_usd": 45643.53,
+  "retrieved_at": "2026-12-16T17:19:54.611357+00:00",
+  "price_date": "2026-12-15",
+  "price_usd": 44323.17,
   "price_source": "Coin Metrics PriceUSD (daily reference observation)",
   "returns_pct": {
-    "7": -4.28,
-    "30": -28.48,
-    "90": -39.67,
-    "365": -48.19
+    "7": -6.42,
+    "30": -32.01,
+    "90": -41.74,
+    "365": -48.67
   },
   "monthly": [
     {
@@ -585,15 +585,11 @@
       "usd": 59584.42
     },
     {
-      "date": "2026-12-14",
-      "usd": 45643.53
+      "date": "2026-12-15",
+      "usd": 44323.17
     }
   ],
   "daily": [
-    {
-      "date": "2025-12-14",
-      "usd": 88096.38
-    },
     {
       "date": "2025-12-15",
       "usd": 86352.58
@@ -2053,14 +2049,18 @@
     {
       "date": "2026-12-14",
       "usd": 45643.53
+    },
+    {
+      "date": "2026-12-15",
+      "usd": 44323.17
     }
   ],
   "indicators": [
     {
       "label": "MVRV ratio",
-      "value": 0.899,
+      "value": 0.875,
       "unit": "\u00d7",
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "source": "Coin Metrics",
       "series": "CapMVRVCur"
     },
@@ -2068,15 +2068,15 @@
       "label": "Circulating BTC",
       "value": 20.126,
       "unit": "million BTC",
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "source": "Coin Metrics",
       "series": "SplyCur"
     },
     {
       "label": "Daily BTC issuance",
-      "value": 453.125,
+      "value": 428.125,
       "unit": "BTC",
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "source": "Coin Metrics",
       "series": "IssTotNtv"
     },
@@ -2084,7 +2084,7 @@
       "label": "Annualised issuance (90D)",
       "value": 0.819,
       "unit": "%",
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "source": "Coin Metrics",
       "series": "IssTotNtv / SplyCur"
     },
@@ -2122,15 +2122,15 @@
     },
     {
       "label": "US 10Y real yield",
-      "value": 2.79,
+      "value": 2.78,
       "unit": "%",
-      "date": "2026-12-11",
+      "date": "2026-12-14",
       "source": "Board of Governors via FRED",
       "series": "DFII10"
     }
   ],
   "cycle": {
     "last_halving": "2024-04-20",
-    "elapsed_days": 968
+    "elapsed_days": 969
   }
 }

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "status": "exploratory",
-  "as_of": "2026-12-15T11:38:41.202310+00:00",
-  "data_sha256": "23f7ca7355fb5a5322db7139c6b88e7a0e3e917ddc5ed4287b3b8bb3044694d0",
+  "as_of": "2026-12-16T17:19:54.611357+00:00",
+  "data_sha256": "31a74b326967eaaf060fb4a7da0b05507b076a957be45012b653504d96631d02",
   "sample_start": "2015-01-01",
   "label_cutoff": "2023-12-31",
   "holdout_start": "2024-01-01",
