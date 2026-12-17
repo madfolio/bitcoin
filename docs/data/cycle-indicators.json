@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "status": "descriptive",
-  "retrieved_at": "2026-12-16T17:19:54.611357+00:00",
-  "price_date": "2026-12-15",
+  "retrieved_at": "2026-12-17T13:15:28.216535+00:00",
+  "price_date": "2026-12-16",
   "rows": [
     {
       "id": "pi",
       "label": "Pi Cycle Top ratio",
-      "value": 0.5042281697654889,
+      "value": 0.5028311050136592,
       "unit": "\u00d7",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "state": "Below threshold",
       "detail": "111-day SMA / (2 \u00d7 350-day SMA); level 1 is the crossover threshold, not a guaranteed top.",
       "source": "Coin Metrics"
@@ -22,15 +22,15 @@
       "date": "2026-12-13",
       "state": "Below average",
       "detail": "200 consecutive Sunday reference observations; current price deviation shown separately.",
-      "deviation_pct": -35.37469772000614,
+      "deviation_pct": -35.92335894853838,
       "source": "Coin Metrics"
     },
     {
       "id": "puell",
       "label": "Puell Multiple",
-      "value": 0.5805010755666964,
+      "value": 0.5976213185338299,
       "unit": "\u00d7",
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "state": "Below annual average",
       "detail": "Daily new issuance \u00d7 reference price, divided by its 365-day mean; excludes fees.",
       "source": "Coin Metrics"
@@ -38,9 +38,9 @@
     {
       "id": "fear",
       "label": "Fear & Greed Index",
-      "value": 6,
+      "value": 8,
       "unit": "/100",
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "state": "Extreme Fear",
       "detail": "Provider's sentiment classification; may have a different observation date from BTC.",
       "source": "Alternative.me"
