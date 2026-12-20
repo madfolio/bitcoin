@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "status": "observations",
-  "retrieved_at": "2026-12-19T12:19:57.089036+00:00",
-  "price_date": "2026-12-18",
-  "price_usd": 45730.25,
+  "retrieved_at": "2026-12-20T12:27:04.719030+00:00",
+  "price_date": "2026-12-19",
+  "price_usd": 47070.07,
   "price_source": "Coin Metrics PriceUSD (daily reference observation)",
   "returns_pct": {
-    "7": -2.49,
-    "30": -27.29,
-    "90": -43.73,
-    "365": -46.47
+    "7": -1.05,
+    "30": -23.93,
+    "90": -42.03,
+    "365": -46.61
   },
   "monthly": [
     {
@@ -585,15 +585,11 @@
       "usd": 59584.42
     },
     {
-      "date": "2026-12-18",
-      "usd": 45730.25
+      "date": "2026-12-19",
+      "usd": 47070.07
     }
   ],
   "daily": [
-    {
-      "date": "2025-12-18",
-      "usd": 85434.19
-    },
     {
       "date": "2025-12-19",
       "usd": 88168.07
@@ -2053,38 +2049,42 @@
     {
       "date": "2026-12-18",
       "usd": 45730.25
+    },
+    {
+      "date": "2026-12-19",
+      "usd": 47070.07
     }
   ],
   "indicators": [
     {
       "label": "MVRV ratio",
-      "value": 0.919,
+      "value": 0.946,
       "unit": "\u00d7",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "source": "Coin Metrics",
       "series": "CapMVRVCur"
     },
     {
       "label": "Circulating BTC",
-      "value": 20.127,
+      "value": 20.128,
       "unit": "million BTC",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "source": "Coin Metrics",
       "series": "SplyCur"
     },
     {
       "label": "Daily BTC issuance",
-      "value": 368.75,
+      "value": 415.625,
       "unit": "BTC",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "source": "Coin Metrics",
       "series": "IssTotNtv"
     },
     {
       "label": "Annualised issuance (90D)",
-      "value": 0.816,
+      "value": 0.815,
       "unit": "%",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "source": "Coin Metrics",
       "series": "IssTotNtv / SplyCur"
     },
@@ -2131,6 +2131,6 @@
   ],
   "cycle": {
     "last_halving": "2024-04-20",
-    "elapsed_days": 972
+    "elapsed_days": 973
   }
 }
