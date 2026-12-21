@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-21-drift-v1",
+  "issued_on": "2026-12-21",
+  "issued_at": "2026-12-21T15:37:23.639595+00:00",
+  "price_date": "2026-12-20",
+  "price_usd": 46324.26,
+  "model_version": "price-drift-v1",
+  "data_retrieved_at": "2026-12-21T15:34:29.536675+00:00",
+  "data_sha256": "8bfee428b3c91a055daea3c5059f2a8a7be33f9f62a015b100a725629fedebd6",
+  "source": "Coin Metrics PriceUSD",
+  "method": "25% of trailing 365-day log return, scaled linearly by horizon; unchanged-price comparator. Experimental price-only comparator, not ridge.",
+  "forecasts": [
+    {
+      "horizon_days": 7,
+      "target_date": "2026-12-27",
+      "predictions": {
+        "zero": 46324.26,
+        "drift": 46181.23
+      }
+    },
+    {
+      "horizon_days": 30,
+      "target_date": "2027-01-19",
+      "predictions": {
+        "zero": 46324.26,
+        "drift": 45714.37
+      }
+    },
+    {
+      "horizon_days": 90,
+      "target_date": "2027-03-20",
+      "predictions": {
+        "zero": 46324.26,
+        "drift": 44518.56
+      }
+    },
+    {
+      "horizon_days": 180,
+      "target_date": "2027-06-18",
+      "predictions": {
+        "zero": 46324.26,
+        "drift": 42783.25
+      }
+    },
+    {
+      "horizon_days": 365,
+      "target_date": "2027-12-20",
+      "predictions": {
+        "zero": 46324.26,
+        "drift": 39425.73
+      }
+    },
+    {
+      "horizon_days": 730,
+      "target_date": "2028-12-19",
+      "predictions": {
+        "zero": 46324.26,
+        "drift": 33554.51
+      }
+    }
+  ],
+  "training": {
+    "past_date": "2025-12-20",
+    "past_usd": 88292.45
+  }
+}
