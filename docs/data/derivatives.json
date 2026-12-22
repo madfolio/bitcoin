@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "day": "2026-12-21",
-  "retrieved_at": "2026-12-21T15:35:16.832095+00:00",
+  "day": "2026-12-22",
+  "retrieved_at": "2026-12-22T14:12:35.835120+00:00",
   "exchanges": [
     {
       "exchange": "Binance",
@@ -37,23 +37,23 @@
       "exchange": "Hyperliquid",
       "errors": {},
       "funding": {
-        "pct_24h": 0.014842,
+        "pct_24h": 0.021336,
         "settlements": 24,
-        "last_timestamp": 1797865200052
+        "last_timestamp": 1797948000052
       },
       "oi": {
-        "btc": 48515.07832,
-        "quote_notional": 2184051795.80976,
+        "btc": 46391.5996,
+        "quote_notional": 2102142552.6748002,
         "quote": "USD (USDC collateral)",
-        "timestamp": 1797867316832
+        "timestamp": 1797948755835
       },
-      "oi_7d_pct": null,
-      "oi_supply_pct": 0.2410327817965024,
+      "oi_7d_pct": 2.1729264518922875,
+      "oi_supply_pct": 0.23048290739268681,
       "crowding": "Unavailable"
     }
   ],
   "status": "descriptive",
-  "archive_days": 7,
+  "archive_days": 8,
   "history": [
     {
       "schema_version": 1,
@@ -436,6 +436,61 @@
           },
           "oi_7d_pct": null,
           "oi_supply_pct": 0.2410327817965024,
+          "crowding": "Unavailable"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "day": "2026-12-22",
+      "retrieved_at": "2026-12-22T14:12:35.835120+00:00",
+      "exchanges": [
+        {
+          "exchange": "Binance",
+          "errors": {
+            "accounts": "HTTP 451",
+            "top_positions": "HTTP 451",
+            "funding": "HTTP 451",
+            "oi": "HTTP 451"
+          },
+          "accounts": null,
+          "top_positions": null,
+          "funding": null,
+          "oi": null,
+          "oi_7d_pct": null,
+          "oi_supply_pct": null,
+          "crowding": "Unavailable"
+        },
+        {
+          "exchange": "Bybit",
+          "errors": {
+            "accounts": "HTTP 403",
+            "funding": "HTTP 403",
+            "oi": "HTTP 403"
+          },
+          "accounts": null,
+          "funding": null,
+          "oi": null,
+          "oi_7d_pct": null,
+          "oi_supply_pct": null,
+          "crowding": "Unavailable"
+        },
+        {
+          "exchange": "Hyperliquid",
+          "errors": {},
+          "funding": {
+            "pct_24h": 0.021336,
+            "settlements": 24,
+            "last_timestamp": 1797948000052
+          },
+          "oi": {
+            "btc": 46391.5996,
+            "quote_notional": 2102142552.6748002,
+            "quote": "USD (USDC collateral)",
+            "timestamp": 1797948755835
+          },
+          "oi_7d_pct": 2.1729264518922875,
+          "oi_supply_pct": 0.23048290739268681,
           "crowding": "Unavailable"
         }
       ]

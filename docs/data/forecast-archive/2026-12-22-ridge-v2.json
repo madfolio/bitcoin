@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-22-ridge-v2",
+  "issued_on": "2026-12-22",
+  "issued_at": "2026-12-22T14:14:21.223386+00:00",
+  "price_date": "2026-12-21",
+  "price_usd": 44962.18,
+  "model_version": "ridge-v2-frozen-discovery",
+  "data_retrieved_at": "2026-12-22T14:11:25.032043+00:00",
+  "data_sha256": "4380ad89f5fc143087f15ff7bec5282ba256831aa3ff225d07a96c054274141b",
+  "source": "Coin Metrics PriceUSD",
+  "method": "Fixed discovery training through 2023; conservative ridge alpha 1, z clip 2.5, 75% zero-return weight. Experimental, not validated. Current data features use historical availability assumptions.",
+  "forecasts": [
+    {
+      "horizon_days": 7,
+      "target_date": "2026-12-28",
+      "training_n": 405,
+      "predictions": {
+        "zero": 44962.18,
+        "mean": 45474.0,
+        "structural_shrunk": 45020.43,
+        "combined_shrunk": 44966.21
+      },
+      "attribution": {
+        "structural_shrunk": {
+          "intercept_pp": 0.2829745054917308,
+          "contributions_pp": {
+            "mvrv": -0.06176297009313055,
+            "issuance": -0.055061511153223094,
+            "halving": -0.04299952557057028,
+            "hash_rate": 0.006319672202463361
+          },
+          "total_pp": 0.12947017087727025
+        },
+        "combined_shrunk": {
+          "intercept_pp": 0.2829745054917308,
+          "contributions_pp": {
+            "us_m2": 0.001554269385251452,
+            "fed_liquidity": -0.002599878504884123,
+            "usd": -0.0721955281344215,
+            "real_yields": 0.0012832812380330703,
+            "nasdaq": 0.05248717136875546,
+            "vix": -0.017752447497274084,
+            "mvrv": -0.01736515797963808,
+            "issuance": -0.05565645442702262,
+            "halving": -0.03780623311200954,
+            "hash_rate": 0.0019783211756127443,
+            "momentum": -0.08564771416013114,
+            "global_usd": -0.003845573839651517,
+            "global_fixed": -0.038437046467162304
+          },
+          "total_pp": 0.00897151453718864
+        }
+      }
+    },
+    {
+      "horizon_days": 30,
+      "target_date": "2027-01-20",
+      "training_n": 402,
+      "predictions": {
+        "zero": 44962.18,
+        "mean": 47236.91,
+        "structural_shrunk": 45272.83,
+        "combined_shrunk": 44944.7
+      },
+      "attribution": {
+        "structural_shrunk": {
+          "intercept_pp": 1.2338487900301935,
+          "contributions_pp": {
+            "mvrv": -0.12232448940195616,
+            "issuance": -0.22422882961418023,
+            "halving": -0.24735229549675336,
+            "hash_rate": 0.04860446721265026
+          },
+          "total_pp": 0.6885476427299541
+        },
+        "combined_shrunk": {
+          "intercept_pp": 1.2338487900301935,
+          "contributions_pp": {
+            "us_m2": 0.007895720700593396,
+            "fed_liquidity": -0.007199588826275337,
+            "usd": -0.16578724827948338,
+            "real_yields": -0.021078137840641185,
+            "nasdaq": -0.11137811133198776,
+            "vix": -0.13907322813288744,
+            "mvrv": 0.007970446642218706,
+            "issuance": -0.2068907333708425,
+            "halving": -0.23938507270570988,
+            "hash_rate": 0.049264212980659056,
+            "momentum": -0.24682003142115858,
+            "global_usd": -0.03587729202317596,
+            "global_fixed": -0.16438368493220654
+          },
+          "total_pp": -0.03889395851070376
+        }
+      }
+    },
+    {
+      "horizon_days": 90,
+      "target_date": "2027-03-21",
+      "training_n": 393,
+      "predictions": {
+        "zero": 44962.18,
+        "mean": 51959.64,
+        "structural_shrunk": 46047.33,
+        "combined_shrunk": 44750.2
+      },
+      "attribution": {
+        "structural_shrunk": {
+          "intercept_pp": 3.616140775367856,
+          "contributions_pp": {
+            "mvrv": 0.1609107307802931,
+            "issuance": -1.018578722880722,
+            "halving": -0.9983565843162505,
+            "hash_rate": 0.6246856832489628
+          },
+          "total_pp": 2.384801882200139
+        },
+        "combined_shrunk": {
+          "intercept_pp": 3.616140775367856,
+          "contributions_pp": {
+            "us_m2": 0.020193066920581544,
+            "fed_liquidity": -0.011123904294765185,
+            "usd": -1.5334528585649634,
+            "real_yields": 0.35138836162210174,
+            "nasdaq": -0.45017926124324475,
+            "vix": -0.34461323226600465,
+            "mvrv": 0.4795734567479633,
+            "issuance": -0.9032743860706755,
+            "halving": -0.9738967196177079,
+            "hash_rate": 0.6345015243706903,
+            "momentum": -0.6388709696086478,
+            "global_usd": -0.13617566487347268,
+            "global_fixed": -0.582795757699065
+          },
+          "total_pp": -0.4725855692093539
+        }
+      }
+    },
+    {
+      "horizon_days": 180,
+      "target_date": "2027-06-19",
+      "training_n": 381,
+      "predictions": {
+        "zero": 44962.18,
+        "mean": 59209.18,
+        "structural_shrunk": 47140.91,
+        "combined_shrunk": 44717.93
+      },
+      "attribution": {
+        "structural_shrunk": {
+          "intercept_pp": 6.881373375597876,
+          "contributions_pp": {
+            "mvrv": 1.023440456200317,
+            "issuance": -2.3380140748146134,
+            "halving": -2.367868312014236,
+            "hash_rate": 1.533009296907725
+          },
+          "total_pp": 4.731940741877069
+        },
+        "combined_shrunk": {
+          "intercept_pp": 6.881373375597876,
+          "contributions_pp": {
+            "us_m2": -0.035547659465289594,
+            "fed_liquidity": -0.035791306175181906,
+            "usd": -2.432251462451669,
+            "real_yields": 0.4080434589149954,
+            "nasdaq": -0.58844994361242,
+            "vix": -0.05560703321820324,
+            "mvrv": 1.2319390000806723,
+            "issuance": -2.392593533321291,
+            "halving": -2.3605880772232797,
+            "hash_rate": 1.4020662004453375,
+            "momentum": -0.7854082280122743,
+            "global_usd": -0.3597940460009577,
+            "global_fixed": -1.422098677898418
+          },
+          "total_pp": -0.5447079323401027
+        }
+      }
+    },
+    {
+      "horizon_days": 365,
+      "target_date": "2027-12-21",
+      "training_n": 354,
+      "predictions": {
+        "zero": 44962.18,
+        "mean": 77816.53,
+        "structural_shrunk": 49512.11,
+        "combined_shrunk": 47686.55
+      },
+      "attribution": {
+        "structural_shrunk": {
+          "intercept_pp": 13.71330558258476,
+          "contributions_pp": {
+            "mvrv": 4.275059517533328,
+            "issuance": -7.97368240826579,
+            "halving": -2.4196434402338043,
+            "hash_rate": 2.0445253763425453
+          },
+          "total_pp": 9.639564627961038
+        },
+        "combined_shrunk": {
+          "intercept_pp": 13.71330558258476,
+          "contributions_pp": {
+            "us_m2": -0.22796076443655058,
+            "fed_liquidity": -0.03992799534786921,
+            "usd": 0.2772749580633784,
+            "real_yields": 0.5360250835894981,
+            "nasdaq": -1.510844221137146,
+            "vix": 0.5057739567825433,
+            "mvrv": 4.165676268568849,
+            "issuance": -7.967508626203936,
+            "halving": -2.5536429482265888,
+            "hash_rate": 1.6837758010284103,
+            "momentum": -0.9556523997622598,
+            "global_usd": -0.2074539061899532,
+            "global_fixed": -1.5360693034511335
+          },
+          "total_pp": 5.882771485862001
+        }
+      }
+    },
+    {
+      "horizon_days": 730,
+      "target_date": "2028-12-20",
+      "training_n": 258,
+      "predictions": {
+        "zero": 44962.18,
+        "mean": 92643.65,
+        "structural_shrunk": 54979.44,
+        "combined_shrunk": 56531.84
+      },
+      "attribution": {
+        "structural_shrunk": {
+          "intercept_pp": 18.073468368830753,
+          "contributions_pp": {
+            "mvrv": 9.653102776421335,
+            "issuance": -13.063080173491093,
+            "halving": 3.481431473784377,
+            "hash_rate": 1.9688302740887527
+          },
+          "total_pp": 20.113752719634125
+        },
+        "combined_shrunk": {
+          "intercept_pp": 18.073468368830753,
+          "contributions_pp": {
+            "us_m2": -0.10188247602334992,
+            "fed_liquidity": 0.06416382601916933,
+            "usd": -2.1489631400740077,
+            "real_yields": 1.0466863207959045,
+            "nasdaq": -0.7834754092638224,
+            "vix": 0.4943483651700596,
+            "mvrv": 7.613370499732962,
+            "issuance": -7.644343236000641,
+            "halving": 2.2816858826801014,
+            "hash_rate": 2.0787386006762825,
+            "momentum": 0.2896534139279426,
+            "global_usd": 0.7774859373629407,
+            "global_fixed": 0.8572988777382253
+          },
+          "total_pp": 22.89823583157252
+        }
+      }
+    }
+  ],
+  "training": {
+    "label_cutoff": "2023-12-31",
+    "feature_version": "ridge-discovery-v2",
+    "holdout_used": false
+  }
+}
