@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "status": "observations",
-  "retrieved_at": "2026-12-22T14:11:25.032043+00:00",
-  "price_date": "2026-12-21",
-  "price_usd": 44962.18,
+  "retrieved_at": "2026-12-23T13:56:08.910111+00:00",
+  "price_date": "2026-12-22",
+  "price_usd": 48090.28,
   "price_source": "Coin Metrics PriceUSD (daily reference observation)",
   "returns_pct": {
-    "7": -1.49,
-    "30": -25.22,
-    "90": -47.84,
-    "365": -49.21
+    "7": 8.5,
+    "30": -21.3,
+    "90": -43.04,
+    "365": -45.65
   },
   "monthly": [
     {
@@ -585,15 +585,11 @@
       "usd": 59584.42
     },
     {
-      "date": "2026-12-21",
-      "usd": 44962.18
+      "date": "2026-12-22",
+      "usd": 48090.28
     }
   ],
   "daily": [
-    {
-      "date": "2025-12-21",
-      "usd": 88533.43
-    },
     {
       "date": "2025-12-22",
       "usd": 88474.46
@@ -2053,30 +2049,34 @@
     {
       "date": "2026-12-21",
       "usd": 44962.18
+    },
+    {
+      "date": "2026-12-22",
+      "usd": 48090.28
     }
   ],
   "indicators": [
     {
       "label": "MVRV ratio",
-      "value": 0.905,
+      "value": 0.969,
       "unit": "\u00d7",
-      "date": "2026-12-21",
+      "date": "2026-12-22",
       "source": "Coin Metrics",
       "series": "CapMVRVCur"
     },
     {
       "label": "Circulating BTC",
-      "value": 20.128,
+      "value": 20.129,
       "unit": "million BTC",
-      "date": "2026-12-21",
+      "date": "2026-12-22",
       "source": "Coin Metrics",
       "series": "SplyCur"
     },
     {
       "label": "Daily BTC issuance",
-      "value": 368.75,
+      "value": 415.625,
       "unit": "BTC",
-      "date": "2026-12-21",
+      "date": "2026-12-22",
       "source": "Coin Metrics",
       "series": "IssTotNtv"
     },
@@ -2084,23 +2084,23 @@
       "label": "Annualised issuance (90D)",
       "value": 0.813,
       "unit": "%",
-      "date": "2026-12-21",
+      "date": "2026-12-22",
       "source": "Coin Metrics",
       "series": "IssTotNtv / SplyCur"
     },
     {
       "label": "US M2",
-      "value": 23.533,
+      "value": 23.623,
       "unit": "USD trillion",
-      "date": "2026-10-01",
+      "date": "2026-11-01",
       "source": "Board of Governors via FRED",
       "series": "M2SL"
     },
     {
       "label": "US M2 annual growth",
-      "value": 5.89,
+      "value": 6.16,
       "unit": "%",
-      "date": "2026-10-01",
+      "date": "2026-11-01",
       "source": "Board of Governors via FRED",
       "series": "M2SL"
     },
@@ -2122,15 +2122,15 @@
     },
     {
       "label": "US 10Y real yield",
-      "value": 2.84,
+      "value": 2.87,
       "unit": "%",
-      "date": "2026-12-18",
+      "date": "2026-12-21",
       "source": "Board of Governors via FRED",
       "series": "DFII10"
     }
   ],
   "cycle": {
     "last_halving": "2024-04-20",
-    "elapsed_days": 975
+    "elapsed_days": 976
   }
 }

@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
   "status": "descriptive",
-  "retrieved_at": "2026-12-22T14:11:25.032043+00:00",
+  "retrieved_at": "2026-12-23T13:56:08.910111+00:00",
   "month": "2026-10-01",
   "latest": {
     "month": "2026-10-01",
-    "usd_trillion": 103.8262,
-    "usd_yoy": 8.0599,
-    "constant_fx_yoy": 5.7738,
+    "usd_trillion": 103.8255,
+    "usd_yoy": 8.0592,
+    "constant_fx_yoy": 5.773,
     "regions": [
       {
         "id": "us",
         "label": "United States",
         "currency": "USD",
-        "usd_trillion": 23.4597,
-        "local_yoy": 5.9019,
-        "constant_fx_contribution_pp": 1.3607
+        "usd_trillion": 23.459,
+        "local_yoy": 5.8987,
+        "constant_fx_contribution_pp": 1.36
       },
       {
         "id": "euro",
@@ -862,9 +862,9 @@
     },
     {
       "month": "2026-05-01",
-      "usd_trillion": 102.2563,
-      "usd_yoy": 9.5225,
-      "constant_fx_yoy": 6.3956
+      "usd_trillion": 102.2561,
+      "usd_yoy": 9.5223,
+      "constant_fx_yoy": 6.3954
     },
     {
       "month": "2026-06-01",
@@ -892,14 +892,14 @@
     },
     {
       "month": "2026-10-01",
-      "usd_trillion": 103.8262,
-      "usd_yoy": 8.0599,
-      "constant_fx_yoy": 5.7738
+      "usd_trillion": 103.8255,
+      "usd_yoy": 8.0592,
+      "constant_fx_yoy": 5.773
     }
   ],
   "coverage": {
     "us": {
-      "latest_month": "2026-10-01"
+      "latest_month": "2026-11-01"
     },
     "euro": {
       "latest_month": "2026-10-01"
