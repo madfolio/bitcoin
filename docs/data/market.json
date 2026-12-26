@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "status": "observations",
-  "retrieved_at": "2026-12-25T13:56:21.815257+00:00",
-  "price_date": "2026-12-24",
-  "price_usd": 49214.6,
+  "retrieved_at": "2026-12-26T13:15:27.088125+00:00",
+  "price_date": "2026-12-25",
+  "price_usd": 49891.29,
   "price_source": "Coin Metrics PriceUSD (daily reference observation)",
   "returns_pct": {
-    "7": 9.66,
-    "30": -17.69,
-    "90": -41.45,
-    "365": -43.84
+    "7": 9.1,
+    "30": -17.22,
+    "90": -40.88,
+    "365": -42.81
   },
   "monthly": [
     {
@@ -585,15 +585,11 @@
       "usd": 59584.42
     },
     {
-      "date": "2026-12-24",
-      "usd": 49214.6
+      "date": "2026-12-25",
+      "usd": 49891.29
     }
   ],
   "daily": [
-    {
-      "date": "2025-12-24",
-      "usd": 87625.67
-    },
     {
       "date": "2025-12-25",
       "usd": 87231.3
@@ -2053,14 +2049,18 @@
     {
       "date": "2026-12-24",
       "usd": 49214.6
+    },
+    {
+      "date": "2026-12-25",
+      "usd": 49891.29
     }
   ],
   "indicators": [
     {
       "label": "MVRV ratio",
-      "value": 0.995,
+      "value": 1.009,
       "unit": "\u00d7",
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "source": "Coin Metrics",
       "series": "CapMVRVCur"
     },
@@ -2068,7 +2068,7 @@
       "label": "Circulating BTC",
       "value": 20.13,
       "unit": "million BTC",
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "source": "Coin Metrics",
       "series": "SplyCur"
     },
@@ -2076,15 +2076,15 @@
       "label": "Daily BTC issuance",
       "value": 390.625,
       "unit": "BTC",
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "source": "Coin Metrics",
       "series": "IssTotNtv"
     },
     {
       "label": "Annualised issuance (90D)",
-      "value": 0.811,
+      "value": 0.809,
       "unit": "%",
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "source": "Coin Metrics",
       "series": "IssTotNtv / SplyCur"
     },
@@ -2114,9 +2114,9 @@
     },
     {
       "label": "Broad USD index",
-      "value": 125.88,
+      "value": null,
       "unit": "index",
-      "date": "2026-12-18",
+      "date": null,
       "source": "Board of Governors via FRED",
       "series": "DTWEXBGS"
     },
@@ -2131,6 +2131,6 @@
   ],
   "cycle": {
     "last_halving": "2024-04-20",
-    "elapsed_days": 978
+    "elapsed_days": 979
   }
 }
