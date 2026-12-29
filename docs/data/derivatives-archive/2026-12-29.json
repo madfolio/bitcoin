@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-29",
+  "retrieved_at": "2026-12-29T15:07:20.788372+00:00",
+  "exchanges": [
+    {
+      "exchange": "Binance",
+      "errors": {
+        "accounts": "HTTP 451",
+        "top_positions": "HTTP 451",
+        "funding": "HTTP 451",
+        "oi": "HTTP 451"
+      },
+      "accounts": null,
+      "top_positions": null,
+      "funding": null,
+      "oi": null,
+      "oi_7d_pct": null,
+      "oi_supply_pct": null,
+      "crowding": "Unavailable"
+    },
+    {
+      "exchange": "Bybit",
+      "errors": {
+        "accounts": "HTTP 403",
+        "funding": "HTTP 403",
+        "oi": "HTTP 403"
+      },
+      "accounts": null,
+      "funding": null,
+      "oi": null,
+      "oi_7d_pct": null,
+      "oi_supply_pct": null,
+      "crowding": "Unavailable"
+    },
+    {
+      "exchange": "Hyperliquid",
+      "errors": {},
+      "funding": {
+        "pct_24h": 0.029202,
+        "settlements": 24,
+        "last_timestamp": 1798556400038
+      },
+      "oi": {
+        "btc": 55068.68092,
+        "quote_notional": 2660147700.52152,
+        "quote": "USD (USDC collateral)",
+        "timestamp": 1798556840788
+      },
+      "oi_7d_pct": 18.703992521956494,
+      "oi_supply_pct": 0.273551641349163,
+      "crowding": "Unavailable"
+    }
+  ]
+}
