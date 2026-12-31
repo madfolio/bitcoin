@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "status": "experimental",
-  "retrieved_at": "2026-12-30T14:26:58.539824+00:00",
-  "data_sha256": "de934a120d9aa7ab44c89769f04aa010fe047300dfdc7ebb99f84a479f3dac2a",
+  "retrieved_at": "2026-12-31T14:38:52.827708+00:00",
+  "data_sha256": "2c4038672463a34877372dda8f289e0abce2ffb052343e380e6025faab22a0df",
   "version": "ridge-discovery-v2",
   "discovery_cutoff": "2023-12-31",
   "evaluation_start": "2020-01-01",
